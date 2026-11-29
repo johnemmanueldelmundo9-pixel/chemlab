@@ -1,0 +1,1343 @@
+/* Laboratory ledger — cream paper only. Remove the one <link> in index.html to roll back. */
+/* All token names, ids, classes, data attributes and routes are preserved. */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: light !important;
+
+  --bg: oklch(98% 0.008 85) !important;
+  --bg-tint: oklch(95.5% 0.012 85) !important;
+  --surface: oklch(99% 0.006 85) !important;
+  --surface-2: oklch(94% 0.014 85) !important;
+  --ink: oklch(18% 0.015 70) !important;
+  --ink-2: oklch(34% 0.018 70) !important;
+  --ink-3: oklch(46% 0.016 70) !important;
+  --line: oklch(75% 0.01 80) !important;
+  --brand: oklch(42% 0.09 195) !important;
+  --brand-ink: oklch(99% 0.005 85) !important;
+  --brand-soft: oklch(93% 0.02 190) !important;
+  --accent: oklch(52% 0.14 45) !important;
+  --indicator: oklch(42% 0.09 195) !important;
+  --warn: oklch(48% 0.16 25) !important;
+  --ok: oklch(45% 0.1 160) !important;
+
+  --shadow: 0 1px 2px oklch(18% 0.015 70 / 0.08) !important;
+  --shadow-lg: 0 8px 24px oklch(18% 0.015 70 / 0.12) !important;
+
+  --radius-lg: 14px !important;
+  --radius: 10px !important;
+  --radius-sm: 6px !important;
+}
+
+/* Neutralise every dark-mode component rule from the baseline stylesheets. */
+:root[data-theme="dark"] .theme-toggle .sun { display: block !important; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none !important; }
+:root[data-theme="dark"] .module-card,
+.mod-page {
+  --mod: oklch(0.58 0.12 var(--h)) !important;
+  --mod-ink: oklch(0.48 0.12 var(--h)) !important;
+  --mod-soft: oklch(0.95 0.03 var(--h)) !important;
+}
+:root[data-theme="dark"] .ai-card {
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+  border: 0 !important;
+}
+:root[data-theme="dark"] .bubble.bot {
+  background: color-mix(in oklab, var(--bg) 14%, transparent) !important;
+}
+:root[data-theme="dark"] .el {
+  --l-bg: 0.92 !important;
+  --l-bd: 0.75 !important;
+  --c: 0.02 !important;
+}
+:root[data-theme="dark"] .el-head {
+  background: oklch(0.94 0.02 var(--h)) !important;
+}
+
+/* Cream graph-paper field; hairline grid, no dark wash anywhere. */
+html, body { overflow-x: hidden !important; max-width: 100%; }
+body {
+  background-color: var(--bg) !important;
+  background-image:
+    linear-gradient(oklch(75% 0.01 80 / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(75% 0.01 80 / 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+.hero {
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.hero::after {
+  background-image: linear-gradient(oklch(75% 0.01 80 / 0.35) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  opacity: 0.5 !important;
+}
+
+/* Mono metadata, hairline rules over filled cards. */
+.eyebrow,
+.mc-features,
+.mc-meta,
+.ps-label,
+.ps-meta,
+.mod-summary-meta,
+.hero-facts,
+.hero-picker-label,
+.hero-pick-mod {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.eyebrow { font-weight: 600; }
+.eyebrow::after { opacity: 0.7; }
+.module-card,
+.progress-summary,
+.pt-promo,
+.hero-picker {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none;
+}
+.module-card::before { height: 1px !important; }
+.chip { background: transparent; }
+
+/* Module cards show only icon, title, description, topic tags and progress. */
+
+/* Atom stays framed and is the only continuous motion on the page. */
+.atom-stage {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  background: var(--surface) !important;
+}
+
+/* Tab bar and paper picker panel. */
+.hero-visual { min-width: 0; display: grid; gap: var(--sp-3); justify-items: center; }
+.hero-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  width: min(100%, 380px);
+  max-width: 100%;
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+.hero-tab {
+  flex: 1 1 auto;
+  min-width: max-content;
+  box-sizing: border-box;
+  padding: var(--sp-3) var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.hero-tab:hover { color: var(--ink); background: var(--bg-tint); border-bottom-color: var(--brand); }
+.hero-tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+.hero-picker {
+  width: min(100%, 380px);
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.hero-picker[hidden] { display: none; }
+.hero-picker-label {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.hero-picker-list { max-height: 280px; overflow-y: auto; }
+.hero-pick {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  text-decoration: none;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.hero-pick:last-child { border-bottom: 0; }
+.hero-pick:hover { background: var(--bg-tint); }
+.hero-pick-name { font-size: var(--fs-sm); font-weight: 650; }
+.hero-pick-mod { font-size: var(--fs-xs); color: var(--ink-3); }
+
+@media (max-width: 899px) {
+  .hero-tabs, .hero-picker { width: 100%; }
+  .hero-tab {
+    flex: 1 1 100%;
+    text-align: left;
+    border-bottom: 0;
+    border-left: 2px solid transparent;
+  }
+  .hero-tab:hover,
+  .hero-tab[aria-selected="true"] { border-left-color: var(--brand); }
+}
+
+/* ---------- Periodic table: no clipped names or weights ---------- */
+.pt-scroll {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+}
+.pt-grid { min-width: 980px !important; }
+.pt-hint, .el-dialog, .el-body { max-width: 100%; }
+.pt-hint { overflow-wrap: anywhere; }
+.el {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: 74px;
+  padding: 4px 3px !important;
+  overflow: visible !important;
+  grid-template-rows: auto auto auto auto !important;
+  row-gap: 0;
+}
+.el-z { font-size: clamp(0.62rem, 0.9vw, 0.75rem) !important; line-height: 1.1 !important; }
+.el-s { font-size: clamp(0.95rem, 1.6vw, 1.35rem) !important; line-height: 1.1 !important; }
+.el-n, .el-m {
+  display: block !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  line-height: 1.1 !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: clamp(0.55rem, 0.75vw, 0.7rem) !important;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.el-m { font-size: clamp(0.5rem, 0.7vw, 0.65rem) !important; }
+
+/* Element detail dialog: same no-clipping treatment. */
+.el-tile {
+  width: clamp(76px, 22vw, 96px) !important;
+  height: auto !important;
+  min-height: 96px;
+  padding: 4px 3px !important;
+  overflow: visible !important;
+  grid-template-rows: auto auto auto auto !important;
+}
+.t-z, .t-n, .t-m {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: clamp(0.62rem, 2vw, 0.75rem) !important;
+  line-height: 1.1 !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+.t-s { font-size: clamp(1.6rem, 6vw, 2.1rem) !important; line-height: 1.1 !important; }
+
+@media (max-width: 1099px) {
+  .pt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .pt-grid { min-width: 980px !important; }
+}
+
+/* ---------- Site-wide responsive scaling: 320px to 1920px ---------- */
+img, svg, table, video, canvas { max-width: 100%; }
+.tbl, .pt-scroll, .hero-picker-list { max-width: 100%; }
+.tbl { overflow-x: auto; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.75rem) !important; }
+.hero-lead { font-size: clamp(1rem, 1.4vw, 1.1875rem); }
+.pt-page h1 { font-size: clamp(1.75rem, 5vw, 2.8rem) !important; }
+.container { max-width: 100%; }
+.module-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important; }
+.hero-picker-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+
+/* 44px touch targets everywhere interactive. */
+.btn, .hero-tab, .hero-pick, .pt-modes button, .lg, .pt-search input,
+.nav a, .footer-links a, .site-footer button {
+  min-height: 44px !important;
+}
+.nav a { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* Top navigation becomes a swipeable strip instead of disappearing on small screens. */
+@media (max-width: 1059px) {
+  .site-header .container { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: var(--sp-2); }
+  .nav {
+    display: flex !important;
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    border-top: 1px solid var(--line);
+  }
+  .header-actions { margin-left: auto; }
+}
+
+/* Atom stays framed and visible at a fluid size on phones and tablets. */
+@media (max-width: 899px) {
+  .atom-stage { display: block !important; width: min(100%, clamp(180px, 46vw, 260px)) !important; }
+}
+
+/* Lesson discussion: compact switcher, navigation, quiz CTA, static visuals. */
+:root { --quiz-red: oklch(42% 0.16 28); }
+.lesson-switch {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  max-width: 100%;
+}
+.lesson-switch-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lesson-switch-link.is-current { border-color: var(--brand); color: var(--brand); font-weight: 700; }
+.lesson-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+.lesson-nav .btn { min-height: 44px; }
+.quiz-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  padding: var(--sp-4);
+  border-block: 1px solid var(--line);
+  background: var(--bg-tint);
+}
+.quiz-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--sp-3) var(--sp-5);
+  border: 2px solid var(--quiz-red);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--quiz-red);
+  font-size: clamp(0.95rem, 2vw, 1.05rem);
+  font-weight: 750;
+  text-decoration: none;
+}
+.quiz-cta:hover { background: var(--quiz-red); color: var(--surface); }
+.quiz-cta-note { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.lesson-visual { margin: var(--sp-4) 0; }
+.lesson-visual svg { display: block; width: 100%; height: auto; max-width: 100%; border-radius: var(--radius-sm); }
+.lesson-visual figcaption {
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .quiz-cta-row { padding: var(--sp-3); }
+  .quiz-cta, .lesson-nav .btn { width: 100%; }
+}
+
+/* Paper-doll PPE simulation: stage, cutout wardrobe and hazard feedback. */
+.ppe-wd { display: grid; gap: var(--sp-4); }
+.ppe-layout {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+}
+.ppe-stage {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 280 / 460;
+  height: auto;
+  margin-inline: auto;
+  padding: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ppe-stage svg { display: block; width: 100%; height: 100%; }
+.ppe-stage.is-drop-target { outline: 2px dashed var(--brand); outline-offset: 4px; }
+.ppe-cards {
+  display: grid;
+  gap: var(--sp-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: 100%;
+}
+.ppe-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 84px;
+  padding: var(--sp-2);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: grab;
+  min-width: 0;
+}
+.ppe-card input { flex: none; width: 20px; height: 20px; accent-color: var(--brand); }
+.ppe-card.is-dragging { opacity: 0.5; }
+.ppe-card.is-on { border-color: var(--brand); background: var(--brand-soft); }
+.ppe-card.is-hazard { border: 2px dashed #dc2626; background: #fff1f0; }
+.ppe-card.is-safe { border-color: #2f7d4f; background: #f0f8f2; }
+.ppe-thumb {
+  position: relative;
+  flex: none;
+  width: 56px;
+  aspect-ratio: 280 / 460;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.ppe-thumb > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ppe-meta { display: grid; gap: 2px; min-width: 0; font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
+.card-badge {
+  display: inline-block;
+  width: fit-content;
+  margin-top: var(--sp-1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.card-badge[hidden] { display: none; }
+.ppe-card.is-hazard .card-badge { background: #dc2626; color: #ffffff; }
+.ppe-card.is-safe .card-badge { background: #2f7d4f; color: #ffffff; }
+.ppe-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ppe-feedback {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tint);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  max-width: 100%;
+}
+.ppe-feedback.is-hazard { border-color: #dc2626; background: #fff1f0; color: #7f1d1d; }
+.ppe-feedback.is-safe { border-color: #2f7d4f; background: #f0f8f2; color: #14532d; font-weight: 650; }
+.ppe-feedback ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; }
+.ppe-feedback li { margin: 2px 0; }
+@media (max-width: 520px) {
+  .ppe-cards { grid-template-columns: 1fr; }
+  .ppe-stage { max-width: 280px; }
+}
+
+/* Wide reader: compact rail, simulation gets the remaining screen width. */
+@media (min-width: 1024px) {
+  .rd-shell {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: var(--sp-6);
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+  .rd, .rd-main { width: 100%; max-width: 1280px; }
+  .rd-main { min-width: 0; }
+}
+
+/* Desktop paper-doll workspace: stage left, two-column cutout tray right. */
+@media (min-width: 960px) {
+  .ppe-wd {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    grid-template-areas:
+      "stage cards"
+      "actions cards"
+      "feedback cards"
+      "scoring cards";
+    align-items: start;
+    width: 100%;
+  }
+  .ppe-layout { display: contents; }
+  .ppe-stage {
+    grid-area: stage;
+    width: 100%;
+    max-width: none;
+    min-height: 520px;
+  }
+  .ppe-cards {
+    grid-area: cards;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    align-self: start;
+  }
+  .ppe-actions { grid-area: actions; }
+  .ppe-feedback { grid-area: feedback; }
+  .ppe-wd > .wd-fb { grid-area: scoring; }
+}
+
+@media (max-width: 639px) {
+  .ppe-cards { grid-template-columns: 1fr; }
+  .ppe-stage { min-height: 0; max-width: 280px; }
+}
+
+/* Visual GHS questions and the pictogram drill. */
+.chk-ghs { display: inline-flex; width: 88px; height: 88px; vertical-align: middle; margin-right: var(--sp-3); }
+.chk-ghs svg, .ghs-quiz-target svg { display: block; width: 88px; height: 88px; }
+.wd-ghs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+
+/* Full-width specimen workbench and waste segregation station. */
+.workbench-wd, .waste-wd { width: 100%; max-width: 1280px; }
+.wb-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); }
+.wb-pill { font-family: var(--font-mono); font-size: var(--fs-xs); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.wb-progress { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.wb-progress i { display: block; height: 100%; background: var(--brand); }
+.wb-target {
+  width: 100%; min-height: 96px; padding: var(--sp-4);
+  border: 2px dashed var(--line); border-radius: var(--radius);
+  background: var(--bg-tint); display: grid; gap: var(--sp-1); align-content: center;
+}
+.wb-target strong { font-size: clamp(1rem, 2vw, 1.25rem); }
+.wb-target-label, .wb-target small { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.wb-target.is-drop-target { border-color: var(--brand); background: var(--brand-soft); }
+.specimen-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(2, minmax(min(100%, 220px), 1fr)); width: 100%; }
+.specimen-card {
+  display: grid; justify-items: center; gap: var(--sp-2);
+  min-height: 180px; padding: var(--sp-3);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); cursor: grab; text-align: center;
+}
+.specimen-card strong { font-size: var(--fs-sm); }
+.specimen-card small { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.specimen-art, .specimen-art svg { display: block; width: 84px; height: 84px; }
+.specimen-card.is-correct, .carboy-card.is-correct { border: 2px solid #2f7d4f; background: #f0f8f2; }
+.specimen-card.is-wrong, .carboy-card.is-wrong { border: 2px solid #dc2626; background: #fff1f0; }
+.wd-fb.wb-good { border-left: 3px solid #2f7d4f; }
+.wd-fb.wb-bad { border-left: 3px solid #dc2626; }
+.reagent-card {
+  display: flex; align-items: center; gap: var(--sp-4);
+  padding: var(--sp-4); border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface); cursor: grab;
+}
+.reagent-art { flex: none; width: 120px; }
+.reagent-art svg { display: block; width: 100%; height: auto; }
+.reagent-copy { min-width: 0; }
+.reagent-copy p { margin-top: var(--sp-2); color: var(--ink-2); font-size: var(--fs-sm); }
+.reagent-copy small { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.carboy-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+.carboy-card {
+  display: grid; justify-items: center; gap: var(--sp-2);
+  min-height: 150px; padding: var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); cursor: pointer;
+}
+.carboy-card svg { display: block; width: 100%; max-width: 110px; height: auto; }
+.carboy-card span { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; }
+@media (max-width: 900px) { .carboy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .specimen-grid { grid-template-columns: 1fr; }
+  .carboy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reagent-art { width: 88px; }
+}
+
+/* Mobile activity navigator (desktop rail is hidden below 1080px). */
+.mobile-activities { display: none; }
+@media (max-width: 768px) {
+  .mobile-activities {
+    display: grid;
+    gap: var(--sp-3);
+    width: 100%;
+    max-width: 100%;
+    padding: var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .ma-group { display: grid; gap: var(--sp-2); min-width: 0; }
+  .ma-label { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+  .ma-items { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .ma-item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .ma-item.is-current { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); font-weight: 650; }
+  .ma-item.is-soon { opacity: 0.6; }
+  .brand, .rd-back, .storage-notice a { min-height: 44px; display: inline-flex; align-items: center; }
+  .rd-back { padding-block: var(--sp-2); }
+}
+
+/* Calorimetry Lab workbench. */
+.lab-wd { width: 100%; max-width: 1280px; gap: var(--sp-3); }
+.lab-banner {
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tint);
+  font-size: var(--fs-sm);
+}
+.lab-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); border-bottom: 1px solid var(--line); padding-bottom: var(--sp-2); }
+.lab-tab {
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.lab-tab[aria-selected="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); font-weight: 700; }
+.lab-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.lab-controls { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.lab-field { display: grid; gap: var(--sp-1); font-size: var(--fs-sm); font-weight: 650; color: var(--ink-2); }
+.lab-field small { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 400; color: var(--ink-3); }
+.lab-field input, .lab-field select { width: 100%; min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: 6px; background: var(--paper, #fdfbf5); color: var(--ink); font: inherit; }
+.lab-pair { display: grid; grid-template-columns: 1fr 88px; gap: var(--sp-2); align-items: center; }
+.lab-pair input[type="range"] { min-height: 44px; accent-color: var(--brand); }
+.lab-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.lab-stage { padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-tint); min-width: 0; }
+.lab-svg, .lab-curve { display: block; width: 100%; height: auto; max-width: 100%; }
+.lab-curve { margin-top: var(--sp-3); border-top: 1px solid var(--line); }
+.lab-readouts { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); padding: var(--sp-3) 0 0; border-top: 1px solid var(--line); }
+.lab-readouts div { display: grid; gap: 2px; }
+.lab-readouts dt { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.lab-readouts dd { margin: 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lab-badge { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); border-radius: 999px; background: var(--brand-soft); color: var(--ink); font-size: var(--fs-sm); font-weight: 700; }
+.lab-hint { font-size: var(--fs-sm); color: var(--ink-2); }
+.lab-bottom { display: grid; gap: var(--sp-3); }
+.lab-work { padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--fs-sm); }
+.lab-work summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.lab-work ol { margin: var(--sp-2) 0 0; padding-left: 1.3em; }
+.lab-work li { margin: var(--sp-2) 0; overflow-wrap: anywhere; }
+.lab-check { padding: var(--sp-3); border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--fs-sm); }
+.lab-options { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.lab-options button { min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.lab-options button.is-correct { border-color: #2f7d4f; background: #f0f8f2; }
+.lab-options button.is-wrong { border-color: #dc2626; background: #fff1f0; }
+.lab-feedback { margin-top: var(--sp-2); color: var(--ink-2); }
+.lab-error { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); border: 1px solid #dc2626; border-radius: 6px; background: #fff1f0; color: #7f1d1d; font-size: var(--fs-sm); }
+.lab-step { padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.lab-step p { margin: 0 0 var(--sp-2); line-height: 1.4; }
+.lab-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.lab-table th, .lab-table td { padding: var(--sp-2); border-bottom: 1px solid var(--line); text-align: left; }
+.lab-table tr.is-current { background: var(--brand-soft); font-weight: 700; }
+@media (max-width: 639px) {
+  .lab-pair { grid-template-columns: 1fr; }
+  .lab-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-table { display: block; overflow-x: auto; }
+}
+
+/* No blanket * rule here: .atom-stage and its descendants keep their motion. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-tab, .module-card, .btn, .skip-link, .hero-pick { transition: none !important; }
+}
+
+/* ---------- States of matter / heating-curve simulation (sim-1) ---------- */
+/* Warm paper canvas, crisp ink borders, muted crimson/cobalt accents; token roles only. */
+.sim-wd { width: 100%; max-width: 1280px; display: grid; gap: var(--sp-3); }
+.sim-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); border-bottom: 1px solid var(--line); padding-bottom: var(--sp-2); }
+.sim-tab { min-height: 44px; }
+.sim-grid {
+  display: grid; gap: var(--sp-4); align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.sim-controls { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.sim-section { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.sim-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.sim-section-label { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); letter-spacing: 0.02em; }
+.sim-presets { display: grid; gap: var(--sp-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sim-preset { display: grid; gap: 2px; min-height: 44px; padding: var(--sp-2); text-align: center; font-size: var(--fs-sm); }
+.sim-preset small { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); font-weight: 400; }
+.sim-preset.is-current { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); font-weight: 700; }
+.sim-transport { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sim-transport .btn { min-height: 44px; }
+.sim-field { display: grid; gap: var(--sp-1); font-size: var(--fs-sm); font-weight: 650; color: var(--ink-2); min-width: 0; }
+.sim-field small { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 400; color: var(--ink-3); }
+.sim-field input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--brand); }
+.sim-charge { min-height: 44px; width: 100%; text-align: left; font-size: var(--fs-sm); }
+.sim-charge[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.sim-help { margin: 0; font-size: var(--fs-xs); line-height: 1.5; color: var(--ink-3); }
+.sim-stage { display: grid; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-tint); min-width: 0; }
+.sim-canvas, .sim-curve-canvas { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.sim-curve-canvas { border-top: 1px solid var(--line); }
+.sim-readouts { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); padding: var(--sp-3) 0 0; border-top: 1px solid var(--line); }
+.sim-readouts div { display: grid; gap: 2px; }
+.sim-readouts dt { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-3); }
+.sim-readouts dd { margin: 0; font-family: var(--font-mono); font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sim-note { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); }
+@media (max-width: 520px) {
+  .sim-presets { grid-template-columns: 1fr; }
+  .sim-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Stage 2b — visual polish, append-only ---------- */
+/* Custom SVG icons + ledger framing. No JS, ids, copy, tokens, motion or tests change.
+   Icons: xmlns + shared 24×24 viewBox, closed paths, explicit hex fills, #231f20 ink,
+   round caps/joins, explicit 18px preview size, no invisible layers. */
+
+/* Mode glyphs: lattice-in-chamber (particle) and plateau curve (heating). */
+.sim-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.sim-tab::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+}
+.sim-tab[data-mode="particle"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23231f20' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Crect x='1.5' y='3.5' width='17' height='17' rx='2' fill='%23fdfbf5'/%3E%3Ccircle cx='6.5' cy='9' r='2.1' fill='%230B6E75' stroke='none'/%3E%3Ccircle cx='13' cy='7' r='2.1' fill='%23D55F2A' stroke='none'/%3E%3Ccircle cx='10' cy='15' r='2.1' fill='%235A737A' stroke='none'/%3E%3Crect x='20' y='4' width='2.5' height='16' rx='1.25' fill='%23fdfbf5'/%3E%3Cpath d='M20 14h2.5' stroke='%230B6E75' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.sim-tab[data-mode="curve"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23231f20' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M3 17L8 12H14L17 6H21' stroke='%230B6E75' stroke-width='2'/%3E%3Cpath d='M8 12h6' stroke='%23D55F2A' stroke-width='1.4' stroke-dasharray='2 2'/%3E%3Ccircle cx='11' cy='12' r='1.7' fill='%23D55F2A' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+.sim-tab:not([aria-selected="true"])::before { opacity: 0.75; }
+
+/* Ledger metadata: section labels get a hairline rule, notes get a ticked margin. */
+.sim-section-label { display: flex; align-items: center; gap: var(--sp-2); }
+.sim-section-label::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+.sim-help { border-left: 2px solid var(--line); padding-left: var(--sp-3); }
+.sim-note { border-left: 2px solid var(--brand); padding-left: var(--sp-3); }
+
+/* Instrument plate: warm graph field inside a hairline frame, one shadow level. */
+.sim-stage {
+  position: relative;
+  background-color: var(--bg-tint);
+  background-image:
+    linear-gradient(oklch(75% 0.01 80 / 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(75% 0.01 80 / 0.18) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: -1px -1px;
+  box-shadow: var(--shadow);
+}
+/* Cap the 320px-logical canvas at its DPR≤2 backing width so it stays crisp on wide screens. */
+.sim-canvas { max-width: min(100%, 640px); margin-inline: auto; }
+.sim-curve-canvas { margin-inline: auto; }
+
+/* Gauge-tick motif above the readout ledger — decorative, empty content, no motion. */
+.sim-readouts { position: relative; padding-top: calc(var(--sp-3) + 6px); }
+.sim-readouts::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 12px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.sim-readouts dt { display: inline-flex; align-items: center; gap: 6px; }
+.sim-readouts dt::before {
+  content: "";
+  flex: none;
+  width: 2px;
+  height: 8px;
+  background: var(--brand);
+  opacity: 0.7;
+}
+
+/* Wide screens: give the instrument the larger share of the ledger. */
+@media (min-width: 1024px) {
+  .sim-grid { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }
+  .sim-stage { padding: var(--sp-4); }
+}
+
+/* Small screens: tighten without shrinking the 44px targets or causing overflow. */
+@media (max-width: 520px) {
+  .sim-stage { padding: var(--sp-2); }
+  .sim-tabs { max-width: 100%; }
+  .sim-tab { padding-inline: var(--sp-2); font-size: var(--fs-xs); }
+  .sim-transport .btn { flex: 1 1 auto; }
+  .sim-readouts { gap: var(--sp-2) var(--sp-3); }
+}
+
+/* ---------- Stage 3 — Matter view: three-button particle animation ---------- */
+/* Append-only .sim-* rules; the one-line rollback link in index.html is unchanged. */
+.sim-preset {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.sim-preset[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
+.sim-caption { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 520px) { .sim-caption { font-size: var(--fs-xs); } }
+
+/* ---------- Matter view: thermometer, thermal control, selector, transport ---------- */
+/* Append-only .sim-* rules; the one-line rollback link in index.html is unchanged. */
+.sim-thermo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
+  min-width: 0; padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+.sim-unit {
+  flex: none; min-width: 44px; min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--brand);
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 800;
+  cursor: pointer;
+}
+.sim-unit:hover { background: var(--brand-soft); }
+.sim-thermo-track {
+  position: relative; flex: 1 1 80px; min-width: 48px; height: 10px;
+  border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 12px);
+}
+.sim-thermo-fill {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+  transition: width 0.15s linear;
+}
+.sim-thermo-val {
+  flex: none; min-height: 44px; display: inline-flex; align-items: center;
+  font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap;
+}
+.sim-substances {
+  display: grid; gap: var(--sp-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr));
+}
+.sim-substance {
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  min-width: 0; min-height: 64px; padding: var(--sp-1);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink-2);
+  font-family: var(--font-mono); font-size: var(--fs-xs); cursor: pointer;
+}
+.sim-substance:hover { background: var(--bg-tint); }
+.sim-substance.is-current { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); font-weight: 700; }
+.sim-mol-icon { display: block; width: 32px; height: 32px; max-width: 100%; }
+.sim-runbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sim-runbar .btn { flex: 1 1 auto; min-height: 44px; }
+.sim-heatctl { display: grid; gap: var(--sp-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sim-thermal {
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  min-width: 0; min-height: 56px; padding: var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink-2);
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700;
+  cursor: pointer; user-select: none; touch-action: manipulation;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.sim-thermal-icon { display: block; width: 24px; height: 24px; }
+.sim-cool:hover, .sim-cool.is-cooling { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+.sim-heat:hover, .sim-heat.is-heating { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.sim-attrib {
+  margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: var(--fs-xs);
+  line-height: 1.5; color: var(--ink-3); overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .sim-substances { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-thermo-val { font-size: var(--fs-xs); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-thermo-fill, .sim-thermal { transition: none !important; }
+}
+
+/* ---------- Stage 2 visual refinement — Matter icons & ledger frame ---------- */
+/* Append-only .sim-* rules. Rollback stays the single <link> in index.html. */
+/* No tokens, ids, copy, keyframes or continuous motion added. */
+
+/* Molecule medallions: explicit 32px preview plate, paper fill, crisp ink rim. */
+.sim-mol-icon {
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* Selected substance reads as a ledger tick; the 64px touch target is unchanged. */
+.sim-substance.is-current { box-shadow: inset 0 -2px 0 var(--brand); }
+
+/* Keyboard focus stays visible on every Matter control (44px targets preserved). */
+.sim-tab:focus-visible,
+.sim-unit:focus-visible,
+.sim-substance:focus-visible,
+.sim-preset:focus-visible,
+.sim-thermal:focus-visible,
+.sim-playbtn:focus-visible,
+.sim-resetbtn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.sim-cool:focus-visible { outline-color: var(--brand); }
+.sim-heat:focus-visible { outline-color: var(--accent); }
+
+/* Chamber: double hairline ledger frame with a paper lip, inside the stage. */
+.sim-canvas, .sim-curve-canvas {
+  box-sizing: border-box;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line);
+}
+
+/* Thermometer: ink-capped cobalt/crimson fill and gauge ticks on the paper track. */
+.sim-thermo-track {
+  border-radius: 3px;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 14px);
+  box-shadow: inset 0 0 0 1px var(--surface);
+}
+.sim-thermo-fill {
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, var(--brand) 0%, var(--brand) 55%, var(--accent) 100%);
+}
+
+/* lesson.css sizes every .sim-stage svg to 100%; re-assert the 24px glyph grid. */
+.sim-stage .sim-thermal-icon { width: 24px; height: 24px; max-height: none; }
+
+/* Thermal rest = neutral hairline; held states gain an ink baseline. */
+.sim-thermal { border-style: solid; }
+.sim-thermal.is-cooling { box-shadow: inset 0 -2px 0 var(--brand); }
+.sim-thermal.is-heating { box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* 320–375px: stack cleanly, wrap labels, never scroll sideways. */
+@media (max-width: 380px) {
+  .sim-wd, .sim-stage, .sim-controls { max-width: 100%; }
+  .sim-tab {
+    min-width: 0;
+    gap: 2px;
+    padding-inline: var(--sp-1);
+    font-size: 0.68rem;
+    overflow-wrap: break-word;
+  }
+  .sim-tab::before { width: 14px; height: 14px; background-size: 14px 14px; }
+  .sim-thermo { gap: var(--sp-1); }
+  .sim-thermo-track { flex-basis: 56px; min-width: 40px; }
+  .sim-thermal, .sim-substance, .sim-preset { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-mol-icon, .sim-substance.is-current { transition: none !important; }
+}
+
+/* --- Stage 2 overlay: quiz question types + combined workbenches ------- */
+/* Scoped to .qz-* / .quiz-* and the two workbench classes; no token edits. */
+
+.qz-diagram { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 0 var(--sp-3); border-radius: var(--radius-sm); }
+.chk-ghs svg, .chk-q .chk-ghs svg, .chk-q .ghs-svg { width: 56px; height: 56px; max-width: 100%; }
+
+.qz-submit { min-height: 44px; margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-sm); border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); font: inherit; font-weight: 650; cursor: pointer; }
+.qz-submit:hover:not(:disabled) { filter: brightness(1.06); }
+.qz-submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chk[data-locked="1"] .qz-submit { display: none; }
+
+.qz-sort { margin-top: var(--sp-3); display: grid; gap: var(--sp-3); }
+.qz-items, .qz-buckets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.qz-item { min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+.qz-item[aria-pressed="true"] { border-color: var(--indicator); background: var(--brand-soft); }
+.qz-bucket { flex: 1 1 180px; min-height: 88px; padding: var(--sp-2); border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.qz-bucket-name { display: block; font-weight: 650; color: var(--ink-2); margin-bottom: var(--sp-2); }
+.qz-bucket-slot { display: flex; flex-wrap: wrap; gap: var(--sp-1); min-height: 28px; }
+.qz-chip { display: inline-block; padding: 2px var(--sp-2); border-radius: var(--radius-sm); border: 1px solid var(--brand); background: var(--brand-soft); color: var(--ink); font-size: var(--fs-sm); }
+.qz-item:focus-visible, .qz-bucket:focus-visible, .qz-left:focus-visible, .qz-right:focus-visible, .qz-seq button:focus-visible { outline: 2px solid var(--indicator); outline-offset: 2px; }
+
+.qz-match { margin-top: var(--sp-3); display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.qz-col { display: grid; gap: var(--sp-2); align-content: start; }
+.qz-left, .qz-right { min-height: 44px; padding: var(--sp-2) var(--sp-3); text-align: left; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+.qz-left[aria-pressed="true"] { border-color: var(--indicator); background: var(--brand-soft); }
+.qz-right[data-matched] { border-color: var(--ok); background: color-mix(in oklab, var(--ok) 16%, var(--surface)); }
+
+.qz-seq { margin: var(--sp-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.qz-seq > li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); }
+.qz-seq-btns { display: flex; gap: var(--sp-1); flex: none; }
+.qz-seq-btns button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+
+.qz-numeric { margin-top: var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: end; }
+.qz-field { display: grid; gap: var(--sp-1); font-weight: 600; font-size: var(--fs-sm); color: var(--ink-2); }
+.qz-num, .qz-unit { min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; font-size: 1rem; }
+.qz-num { width: 12rem; max-width: 100%; }
+.qz-unit:focus-visible, .qz-num:focus-visible, .qz-region select:focus-visible { outline: 2px solid var(--indicator); outline-offset: 2px; }
+
+.qz-regions { margin-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+.qz-region { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); font-weight: 600; color: var(--ink-2); }
+.qz-region select { min-height: 44px; min-width: 9rem; padding: var(--sp-2); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); font: inherit; }
+
+.wd-workbench { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); align-items: start; }
+.wd-workbench-col { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.wd-workbench-col.is-focus { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.wd-workbench-col.is-dim { opacity: 0.82; }
+.wd-workbench .wd-body { padding: var(--sp-4); }
+@media (max-width: 767px) {
+  .wd-workbench { grid-template-columns: 1fr; }
+  .qz-match { grid-template-columns: 1fr; }
+  .qz-num { width: 100%; }
+}
+
+.lesson-particles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); margin: var(--sp-4) 0; }
+.lesson-particle { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: var(--sp-2); }
+.lesson-particle canvas { display: block; width: 100%; height: auto; aspect-ratio: 200 / 120; }
+.lesson-particle figcaption { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.4; }
+@media (max-width: 767px) { .lesson-particles { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .qz-submit, .qz-item, .qz-left, .qz-right, .qz-seq-btns button { transition: none !important; }
+}
+
+/* ---------- Stage 4 — visual refinement, append-only ---------------------- */
+/* Rollback stays the single <link> in index.html; no tokens, ids, copy or logic. */
+
+/* Lesson 2 phase plates: cap the canvas at its DPR<=2 crisp width, add a phase
+   accent stripe and align the caption glyph. The animation loop is untouched. */
+.lesson-particle canvas {
+  max-width: min(100%, 400px);
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tint);
+}
+.lesson-particle canvas[data-particle-phase="solid"] { box-shadow: inset 0 3px 0 var(--brand); }
+.lesson-particle canvas[data-particle-phase="liquid"] { box-shadow: inset 0 3px 0 var(--indicator); }
+.lesson-particle canvas[data-particle-phase="gas"] { box-shadow: inset 0 3px 0 var(--accent); }
+.lesson-particle figcaption { display: flex; align-items: center; gap: var(--sp-2); }
+.lesson-particle figcaption span { min-width: 0; }
+.lesson-visual svg.lp-glyph { flex: none; width: 28px; height: 16px; max-width: 28px; border-radius: 0; }
+
+/* Workbench plates: hairline section rule and framed result tiles. */
+.wd-workbench-col { display: flex; flex-direction: column; }
+.wd-workbench-col > .wd-body { width: 100%; }
+.wd-workbench-col .wd-h { padding-bottom: var(--sp-2); border-bottom: 1px solid var(--line); }
+.wd-workbench .wd-grid div { border: 1px solid var(--line); }
+.wd-workbench .wd-frac span { font-variant-numeric: tabular-nums; }
+.wd-workbench-col.is-dim { opacity: 0.88; }
+@media (min-width: 1024px) { .wd-workbench { gap: var(--sp-5); } }
+
+/* Quiz diagrams: hairline plate and safe inner padding at phone widths. */
+.qz-diagram { border: 1px solid var(--line); background: var(--surface); padding: var(--sp-1); }
+@media (max-width: 380px) {
+  .lesson-particles { gap: var(--sp-2); }
+  .lesson-particle { padding: var(--sp-1); }
+  .wd-workbench .wd-body { padding: var(--sp-3); }
+  .wd-workbench .wd-row { grid-template-columns: 1fr; }
+  .qz-diagram { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-particle canvas, .lp-glyph { transition: none !important; }
+}
+
+/* ---------- Lesson 2 — single auto-animating particle stage, append-only ------ */
+/* Scoped to .lesson-visual so the hero atom (.hero-visual .atom-stage) keeps its
+   own 380px desktop / clamp(180px,46vw,260px) mobile sizing, square plate and
+   motion. No JS, ids, tokens, copy, keyframes or transitions added; the one-line
+   rollback link in index.html is unchanged. */
+
+.lesson-visual .atom-stage {
+  display: block;
+  width: min(100%, 380px) !important;
+  max-width: 100%;
+  margin-inline: auto;
+  aspect-ratio: auto;
+  box-sizing: border-box;
+  padding: var(--sp-2);
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  background: var(--surface) !important;
+  overflow: hidden;
+}
+
+.lesson-visual .atom-stage-canvas,
+#atom-stage-canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.lesson-visual .atom-stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.lesson-visual .atom-stage-tab {
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: var(--sp-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  text-align: center;
+  cursor: pointer;
+}
+.lesson-visual .atom-stage-tab:hover { color: var(--ink); background: var(--bg-tint); }
+.lesson-visual .atom-stage-tab[aria-selected="true"] {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: inset 0 2px 0 var(--accent);
+  font-weight: 700;
+}
+.lesson-visual .atom-stage-tab:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.lesson-visual .atom-stage ~ figcaption {
+  max-width: min(100%, 380px);
+  margin-inline: auto;
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+@media (max-width: 899px) {
+  .lesson-visual .atom-stage {
+    width: min(100%, clamp(220px, 72vw, 320px)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-visual .atom-stage-tab { transition: none !important; animation: none !important; }
+}
+
+/* ---- Module 3 thermo visuals & tutorials (append-only) ---- */
+/* Scoped to .thermo-tutorial / .thermo-figure / .thermo-svg only; hero atom stage untouched. */
+.thermo-tutorial,
+.thermo-figure {
+  --thermo-paper: #fdfbf5;
+  --thermo-paper-2: #f6f1e6;
+  --thermo-ink: #231f20;
+  --thermo-meta: #5c554a;
+  --thermo-line: #c9bda8;
+  --thermo-teal: #0f766e;
+  --thermo-amber: #b45309;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.thermo-tutorial *,
+.thermo-figure * { box-sizing: border-box; }
+.thermo-tutorial {
+  margin: 1rem 0;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background: var(--thermo-paper);
+  border: 1px solid var(--thermo-line);
+  border-radius: 10px;
+}
+.thermo-tutorial .thermo-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--thermo-line);
+}
+.thermo-tutorial .thermo-step:first-child { border-top: 0; }
+.thermo-tutorial .thermo-step-num {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 0.15rem 0.4rem;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--thermo-teal);
+  background: var(--thermo-paper-2);
+  border: 1px solid var(--thermo-line);
+  border-radius: 6px;
+}
+.thermo-tutorial .thermo-step-body {
+  min-width: 0;
+  color: var(--thermo-ink);
+  line-height: 1.55;
+}
+.thermo-tutorial .thermo-equation {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.35rem 0;
+  padding: 0.6rem 0.75rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  background: var(--thermo-paper-2);
+  border-left: 3px solid var(--thermo-teal);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--thermo-ink);
+}
+.thermo-tutorial button,
+.thermo-figure button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.thermo-figure { margin: 1rem 0; }
+.thermo-figure .thermo-svg,
+.thermo-tutorial .thermo-svg,
+svg.thermo-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+.thermo-figure figcaption {
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--thermo-line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--thermo-meta);
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .thermo-tutorial { margin-inline: 0; padding: 0.75rem; }
+  .thermo-figure { margin-inline: 0; }
+  .thermo-tutorial .thermo-step { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thermo-tutorial *,
+  .thermo-figure * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Module 3 — ballpoint-pen written solution worksheet, append-only ---- */
+/* Scoped .ws-* classes only. Tokens from tokens.css/reskin.css; warm paper surface, ink-blue rules. */
+.ws-sheet {
+  margin-top: var(--sp-3); padding: var(--sp-4);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink);
+  font-family: var(--font-sans); line-height: 1.55; max-width: 100%;
+}
+.ws-title { margin: 0 0 var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .04em; color: var(--ink-3); border-bottom: 1px solid var(--line); padding-bottom: var(--sp-2); }
+.ws-block { margin-bottom: var(--sp-3); }
+.ws-label { margin: 0 0 var(--sp-1); font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .03em; color: var(--brand); }
+.ws-list { margin: 0; padding-left: 1.2rem; }
+.ws-list li { margin-bottom: 2px; }
+.ws-formula { margin: 2px 0; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--ink-2); }
+.ws-steps { margin: 0; padding-left: 1.2rem; }
+.ws-steps li { margin-bottom: var(--sp-2); }
+.ws-answer { margin: var(--sp-3) 0; padding: var(--sp-3); border: 2px solid var(--brand); border-radius: var(--radius-sm); background: var(--brand-soft); }
+.ws-answer span { display: block; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .04em; color: var(--ink-3); }
+.ws-answer strong { font-size: var(--fs-body); color: var(--ink); }
+.ws-meaning { margin: var(--sp-2) 0; color: var(--ink-2); }
+.ws-tip { border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.ws-tip summary { cursor: pointer; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--brand); min-height: 44px; display: flex; align-items: center; }
+.ws-tip p { margin: var(--sp-2) 0 0; color: var(--ink-3); }
+.ws-presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.ws-presets .btn { min-height: 44px; }
+.ws-bond-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.ws-bond-row select, .ws-bond-row input { min-height: 44px; max-width: 100%; }
+.ws-sheet .wd-tbl { font-size: var(--fs-xs); }
+@media (max-width: 520px) { .ws-sheet { padding: var(--sp-3); } .ws-presets { flex-direction: column; } }
+
+/* ---------- Basic Concepts — one-click animated simulation stage, append-only ---- */
+/* Paper-ledger tokens only; scoped sim-one-click wrappers and status/badge chrome. */
+.sim-one-click .sim-status { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3); border:1px solid var(--line); border-bottom:0; border-radius:var(--radius-sm) var(--radius-sm) 0 0; background:var(--surface); }
+.sim-one-click .sim-status-sub { font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--ink-3); }
+.sim-one-click .sim-badge { padding:2px 10px; border:1px solid var(--brand); border-radius:999px; font-family:var(--font-mono); font-size:var(--fs-xs); font-weight:700; letter-spacing:.06em; color:var(--brand); background:var(--brand-soft); }
+.sim-one-click .sim-status-temp { margin-left:auto; font-family:var(--font-mono); font-size:var(--fs-sm); font-variant-numeric:tabular-nums; color:var(--ink-2); }
+.sim-one-click .sim-canvas { border:1px solid var(--line); border-radius:0 0 var(--radius-sm) var(--radius-sm); background:var(--surface); }
+.sim-one-click .sim-preset, .sim-one-click .sim-substance, .sim-one-click .sim-runbar .btn { min-height:44px; }
+.sim-one-click .sim-preset.is-current { border-color:var(--brand); background:var(--brand-soft); font-weight:700; }
+.sim-one-click .sim-caption { min-height:2.4em; margin:var(--sp-2) 0 0; color:var(--ink-2); font-size:var(--fs-sm); }
+.sim-one-click .sim-attrib { font-size:var(--fs-xs); color:var(--ink-3); }
+.sim-one-click .wd-fb { min-height:1.5em; }
+@media (max-width:520px){ .sim-one-click .sim-presets, .sim-one-click .sim-substances { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* Slide 5 flowchart badge on the Matter Sorter viewer: physical vs chemical separation. */
+.sim-one-click .sim-sep { display:inline-block; margin:var(--sp-2) 0 0; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink-2); font-family:var(--font-mono); font-size:var(--fs-xs); }
+
+/* Slide 7 caption sits on its own line inside the chamber status header. */
+.sim-one-click .sim-status .sim-caption { flex-basis:100%; margin:0; min-height:0; }
+
+/* ---------- Original ChemLab simulation views — paper-ledger, no external chrome ---- */
+/* Single vessel frame is drawn on the canvas; the header is plain card text, not a second border. */
+.sim-one-click .cl-wd { display:grid; gap:var(--sp-3); }
+.sim-one-click .cl-header { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+.sim-one-click .cl-substance { font-family:var(--font-mono); font-size:var(--fs-sm); font-weight:700; color:var(--ink-2); }
+.sim-one-click .cl-badge { padding:2px 10px; border:1px solid var(--brand); border-radius:999px; font-family:var(--font-mono); font-size:var(--fs-xs); font-weight:700; letter-spacing:.06em; color:var(--brand); background:var(--brand-soft); }
+.sim-one-click .cl-summary { flex-basis:100%; margin:0; font-size:var(--fs-sm); color:var(--ink-2); }
+.sim-one-click .cl-canvas { display:block; width:100%; height:auto; max-width:100%; background:var(--surface); }
+
+/* ---------- Compact, DPR-crisp simulation stages — one-screen desktop fit ---------- */
+/* Backing store is W*dpr; CSS caps the display size so 1 logical px = 1 CSS px. */
+.sim-one-click .cl-canvas { display:block; width:100%; height:auto; max-width:360px; margin-inline:auto; background:var(--surface); }
+.wd[data-w=classify] .cl-canvas { max-width:520px; }
+.wd[data-w=darts] .cl-canvas { max-width:300px; }
+.sim-one-click .cl-sample-head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); padding:var(--sp-1) var(--sp-3); border-bottom:1px solid var(--line); background:var(--surface); }
+.sim-one-click .cl-sample-name { font-family:var(--font-mono); font-size:var(--fs-sm); font-weight:700; color:var(--ink-2); }
+.sim-one-click .cl-sep { margin:0; }
+.wd[data-w=classify] .sim-presets, .wd[data-w=darts] .sim-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-2); width:100%; max-width:520px; margin-inline:auto; }
+.wd[data-w=darts] .sim-presets { max-width:300px; }
+.wd[data-w=classify] .wd-fb, .wd[data-w=darts] .wd-fb { min-height:0; margin-top:var(--sp-1); font-size:var(--fs-sm); }
+.sim-one-click .cl-mark { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-left:var(--sp-1); border-radius:50%; font-size:12px; font-weight:700; }
+.sim-one-click .cl-mark.ok { background:#E6F0EF; color:#0B6E75; border:1px solid #0B6E75; }
+.sim-one-click .cl-mark.no { background:#FBEDE6; color:#B45309; border:1px solid #B45309; }
+@media (max-width:520px){ .wd[data-w=classify] .sim-presets, .wd[data-w=darts] .sim-presets { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Desktop: place controls beside the stage so all three sims stay within one screen. */
+@media (min-width:900px){
+  .wd[data-w=states] .cl-wd { grid-template-columns:minmax(0,340px) minmax(0,360px); justify-content:center; align-items:start; }
+  .wd[data-w=states] .sim-controls { gap:var(--sp-2); }
+  .wd[data-w=states] .sim-substances { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wd[data-w=states] .sim-presets { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .wd[data-w=darts] .cl-wd { grid-template-columns:minmax(0,300px) minmax(0,340px); justify-content:center; align-items:start; }
+  .wd[data-w=darts] .sim-presets { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:300px; }
+}
+
+/* Darts: four scenario buttons + explanation in the left column, board on the right. */
+.wd[data-w=darts] .sim-caption { margin-top:var(--sp-2); min-height:2.4em; }
+@media (min-width:900px){
+  .wd[data-w=darts] .sim-presets { grid-column:1; grid-row:1; }
+  .wd[data-w=darts] .sim-caption { grid-column:1; grid-row:2; }
+  .wd[data-w=darts] .sim-readout { grid-column:2; grid-row:3; }
+  .wd[data-w=darts] canvas.cl-canvas { grid-column:2; grid-row:1 / span 2; align-self:start; }
+}
+
+/* ---------- Module 4 electrochemistry: compact original lab + worksheet calculators ---------- */
+.sim-one-click.ec-lab .cl-canvas { max-width:560px; }
+.sim-one-click.ec-balancer .cl-canvas { max-width:520px; }
+.sim-one-click .ec-steps { display:grid; gap:var(--sp-1); list-style:none; margin:var(--sp-2) 0 0; padding:0; }
+.sim-one-click .ec-steps li { padding:4px 8px; border:1px solid var(--line); border-radius:6px; font-size:var(--fs-xs); color:var(--ink-3); }
+.sim-one-click .ec-steps li.is-current { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); font-weight:700; }
+.sim-one-click .ec-stage { margin:var(--sp-2) 0 0; font-size:var(--fs-sm); color:var(--ink-2); }
+.sim-one-click .ec-final { font-size:var(--fs-sm); }
+.ws-calc .ws-presets { flex-wrap:wrap; }
