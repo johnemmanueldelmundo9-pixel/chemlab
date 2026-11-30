@@ -1,9 +1,9 @@
-import { MODULES, totalItems } from '../data/modules.js?v=20261130-sim-v23';
-import { CONTENT } from '../data/content.js?v=20261130-sim-v23';
-import { moduleCard } from '../components/moduleCard.js?v=20261130-sim-v23';
-import { atomSvg } from '../components/atom.js?v=20261130-sim-v23';
-import { overallProgress } from '../lib/progress.js?v=20261130-sim-v23';
-import { icon } from '../lib/icons.js?v=20261130-sim-v23';
+import { MODULES, totalItems } from '../data/modules.js?v=20261130-sim-v24';
+import { CONTENT } from '../data/content.js?v=20261130-sim-v24';
+import { moduleCard } from '../components/moduleCard.js?v=20261130-sim-v24';
+import { atomSvg } from '../components/atom.js?v=20261130-sim-v24';
+import { overallProgress } from '../lib/progress.js?v=20261130-sim-v24';
+import { icon } from '../lib/icons.js?v=20261130-sim-v24';
 
 const STEPS = [
   ['book', 'Learn', 'Short, plain-language lessons that build one idea at a time.'],

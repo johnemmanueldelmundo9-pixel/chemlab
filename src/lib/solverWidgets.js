@@ -2,8 +2,8 @@
 // Registered in widgets.js through SOLVER_WIDGETS. The maths is in ./chemistry/thermo.js, equilibrium.js and redox.js.
 // Uses the .wd-* classes in lesson.css plus the "Solver widgets" block added at the end of that file.
 import { parseSig, roundSig } from './chemistry/sigfigs.js';
-import { SPECIFIC_HEAT, L_ATM_J, BOND_ENERGIES, solveHeat, heatCapacityQ, pvWork, firstLaw, bondEnergyEstimate, mixing, calorimeter, heatingCurve, parseEq, hess, HF, reactionEnthalpy, gibbs, KfromDG, DGfromK, R_J, molarity } from './chemistry/thermo.js?v=20261130-sim-v23';
-import { reaction, expression, quotient, gasMoles, KpFromKc, KcFromKp, leChatelier } from './chemistry/equilibrium.js?v=20261130-sim-v23';
+import { SPECIFIC_HEAT, L_ATM_J, BOND_ENERGIES, solveHeat, heatCapacityQ, pvWork, firstLaw, bondEnergyEstimate, mixing, calorimeter, heatingCurve, parseEq, hess, HF, reactionEnthalpy, gibbs, KfromDG, DGfromK, R_J, molarity } from './chemistry/thermo.js?v=20261130-sim-v24';
+import { reaction, expression, quotient, gasMoles, KpFromKc, KcFromKp, leChatelier } from './chemistry/equilibrium.js?v=20261130-sim-v24';
 import { parseIon, oxidationNumbers, balanceRedox, POTENTIALS, potential, cell, cellQ, nernst, ELECTRODE, faraday, gasVolume } from './chemistry/redox.js';
 
 const $ = (r, s) => r.querySelector(s);

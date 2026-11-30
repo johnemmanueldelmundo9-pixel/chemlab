@@ -4,8 +4,8 @@
 //              ['ex', title, problem, [step html, ...]]   a worked example revealed one step at a time
 //              ['img', src, alt, caption]   an image figure (see pages/module.js)
 // Items not listed here show as "Soon" on the module page. A module only opens when its status is 'ready'.
-import { THERMO, ELECTRO } from './solvers.js?v=20261130-sim-v23';
-import { LAB_SAFETY } from './labSafety.js?v=20261130-sim-v23';
+import { THERMO, ELECTRO } from './solvers.js?v=20261130-sim-v24';
+import { LAB_SAFETY } from './labSafety.js?v=20261130-sim-v24';
 const chk = (q, options, answer, why) => ['check', { q, options, answer, why }];
 
 export const CONTENT = {

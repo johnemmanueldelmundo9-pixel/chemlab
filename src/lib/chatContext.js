@@ -1,6 +1,6 @@
 // Tells ChemBot which page the student is on, so answers match the module and topic.
 // Module pages can call setTopic('Boyle\'s law') for finer detail; it resets when the page changes.
-import { MODULES } from '../data/modules.js?v=20261130-sim-v23';
+import { MODULES } from '../data/modules.js?v=20261130-sim-v24';
 
 let topic = '';
 const announce = () => dispatchEvent(new CustomEvent('chemlab:context'));

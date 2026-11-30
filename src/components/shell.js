@@ -2,7 +2,7 @@
 import { icon } from '../lib/icons.js';
 import { toggleTheme } from '../lib/theme.js';
 import { resetProgress } from '../lib/progress.js';
-import { clearRemoteProgress } from '../lib/auth.js?v=20261130-sim-v23';
+import { clearRemoteProgress } from '../lib/auth.js?v=20261130-sim-v24';
 import { mountAccount } from './accountMenu.js';
 import { mountSavePrompt } from './savePrompt.js';
 import { mountChat } from './chat.js';

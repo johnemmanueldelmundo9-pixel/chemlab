@@ -1,5 +1,5 @@
 // "Delete account" step 1: explain, then email a confirmation link. Nothing is deleted yet.
-import { getUser, requestDeleteLink } from '../lib/auth.js?v=20261130-sim-v23';
+import { getUser, requestDeleteLink } from '../lib/auth.js?v=20261130-sim-v24';
 
 let dlg = null;
 

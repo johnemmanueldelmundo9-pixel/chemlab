@@ -685,6 +685,9 @@ for (const key of Object.keys(SUBSTANCES)) {
     assert.ok(!/[\u207B\u207A]/.test(src), `${rel} must not contain Unicode superscript signs (iOS boxes)`);
   }
   assert.ok(simSrc.includes('function chem(') && calcSrc.includes('function chem('), 'HTML views render ASCII notation with sup/sub elements');
+  assert.ok(simSrc.includes('<span class="chem-formula">'), 'preset formulas are wrapped as one inline unit');
+  assert.ok(solversSrc.includes('Compare all five half-reaction balancing stages'), 'full-tutorial subtitle present');
+  assert.ok(css.includes('.chem-formula { display:inline') && css.includes('sub, sup { display:inline'), 'sub/sup stay inline in buttons');
   assert.ok(calcSrc.includes('data-k="custom"') && calcSrc.includes('data-custom'), 'custom E° input mode present');
   assert.ok(calcSrc.includes('Preset examples (from lecture)'), 'preset sub-label present in all calculators');
   assert.ok(css.includes('word-break:break-word') && css.includes('box-sizing:border-box') && css.includes('max-width:480px'), 'mobile fit rules present');

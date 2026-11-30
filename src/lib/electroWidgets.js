@@ -3,7 +3,7 @@
 import {
   CELL_PRESETS, cellPreset, createCellState, stepCell, setCellTime, cellPhase, ease, CELL_DURATION,
   REDOX_PRESETS, redoxPreset, BALANCER_STEPS,
-} from './chemistry/electroModels.js?v=20261130-sim-v23';
+} from './chemistry/electroModels.js?v=20261130-sim-v24';
 
 const $ = (r, s) => r.querySelector(s);
 const $$ = (r, s) => [...r.querySelectorAll(s)];
@@ -12,6 +12,7 @@ const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced
 // ASCII model notation -> HTML subscripts/superscripts. iOS-safe: no Unicode superscript glyphs.
 function chem(s) {
   return String(s)
+    .replace(/\^(\d*[+-])/g, '<sup>$1</sup>') // ^2- keeps a multi-digit charge attached to its atom
     .replace(/([A-Za-z0-9])([+-])(?=\s|$|\)|,|\|)/g, '$1<sup>$2</sup>')
     .replace(/(^|\s)(\d[+-])(?=\s|$|\)|,|\|)/g, '$1<sup>$2</sup>')
     .replace(/([A-Z][a-z]?)(\d+)/g, '$1<sub>$2</sub>');
@@ -27,7 +28,7 @@ export function electrochemicalCellLab(host) {
   let state = createCellState('zncu'), rafId = null, last = 0, io = null, mo = null;
   host.innerHTML = `<div class="wd-body sim-one-click cl-wd ec-lab">
     <div class="sim-presets" role="group" aria-label="Cell presets">
-      ${CELL_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-cell="${p.id}">${chem(p.label)}</button>`).join('')}
+      ${CELL_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-cell="${p.id}"><span class="chem-formula">${chem(p.label)}</span></button>`).join('')}
     </div>
     <canvas class="cl-canvas" width="${W * D}" height="${H * D}" data-logical-w="${W}" data-logical-h="${H}" role="img" aria-label="Original ChemLab electrochemical cell with electrons, ions, dissolution and plating"></canvas>
     <div class="ec-transport">
@@ -138,7 +139,7 @@ export function redoxBalancer(host) {
   const badge = (p) => p.medium === 'basic' ? 'Basic Solution' : 'Acidic Solution';
   host.innerHTML = `<div class="wd-body sim-one-click cl-wd ec-balancer">
     <div class="sim-presets" role="group" aria-label="Redox presets">
-      ${REDOX_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-redox="${p.id}">${chem(p.label)}</button>`).join('')}
+      ${REDOX_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-redox="${p.id}"><span class="chem-formula">${chem(p.label)}</span></button>`).join('')}
     </div>
     <div class="ec-worksheet" data-sheet></div>
     <aside class="ec-tutorial">

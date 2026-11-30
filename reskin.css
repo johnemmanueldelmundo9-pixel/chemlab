@@ -1411,3 +1411,10 @@ svg.thermo-svg {
 .lab-stresses { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
 .lab-stresses button { padding:8px 12px; min-height:44px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); font-weight:550; }
 .lab-stresses button:hover { border-color:var(--brand); background:var(--brand-soft); }
+
+/* ---------- Keep inline chemistry inside preset buttons on one line ---------- */
+.sim-preset .chem-formula { display:inline; white-space:nowrap; line-height:1.2; }
+.wd[data-w=redoxBalancer] .sim-preset, .wd[data-w=electrochemicalCellLab] .sim-preset { display:inline-flex; align-items:center; justify-content:center; gap:0; white-space:nowrap; }
+sub, sup { display:inline; line-height:0; vertical-align:baseline; }
+sub { bottom:-0.25em; }
+sup { top:-0.45em; }

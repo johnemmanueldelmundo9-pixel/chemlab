@@ -344,7 +344,7 @@ export const ELECTRO = {
   ],
   tools: {
     'sim-1': tool('Electrochemical Cell Lab', 'electrochemicalCellLab', 'Switch cells and watch electrons, ions, dissolution and plating animate with a live voltage.'),
-    'sim-2': tool('Redox Half-Reaction Balancer', 'redoxBalancer', 'Step through the five half-reaction stages for four class examples in acid or base.'),
+    'sim-2': tool('Redox Half-Reaction Balancer', 'redoxBalancer', 'Compare all five half-reaction balancing stages across four class examples in acidic or basic solution.'),
     'calc-1': tool('Oxidation Number Finder', 'oxidationNumberFinder', 'Class substances or a custom species, with the exact algebraic equation and exam-paper working.'),
     'calc-2': tool('Standard Cell Potential (E°cell)', 'cellPotentialWorksheet', 'Pick cathode and anode potentials: half-reactions, n, E°cell and the spontaneity call.'),
     'calc-3': tool('Cell Free Energy (ΔG°)', 'cellFreeEnergyWorksheet', 'Use ΔG° = −nFE°cell with F = 96,485 C/mol and show the C·V = J cancellation.'),

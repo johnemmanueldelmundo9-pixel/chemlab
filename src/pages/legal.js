@@ -2,8 +2,8 @@
 // The wording describes how ChemLab actually works (localStorage, Supabase accounts, the AI proxy).
 // Keep SITE.updated in sync when you change a policy. These pages are plain-language drafts, not legal advice.
 import { SITE } from '../data/site.js';
-import { getUser } from '../lib/auth.js?v=20261130-sim-v23';
-import { openAuth } from '../components/authDialog.js?v=20261130-sim-v23';
+import { getUser } from '../lib/auth.js?v=20261130-sim-v24';
+import { openAuth } from '../components/authDialog.js?v=20261130-sim-v24';
 import { openDeleteDialog } from '../components/deleteDialog.js';
 
 const CONTACT = `<a href="${SITE.contact}" target="_blank" rel="noopener">${SITE.contactLabel}</a>`;

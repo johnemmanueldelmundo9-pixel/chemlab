@@ -1,9 +1,9 @@
 // Profile view — account identity, synced progress summary, password reset and deletion.
 // Accounts are optional: a signed-out visitor gets a clear sign-in prompt, never a blank page.
-import { authReady, getUser, signOut, requestPasswordReset } from '../lib/auth.js?v=20261130-sim-v23';
+import { authReady, getUser, signOut, requestPasswordReset } from '../lib/auth.js?v=20261130-sim-v24';
 import { overallProgress, moduleProgress } from '../lib/progress.js';
 import { MODULES } from '../data/modules.js';
-import { openAuth } from '../components/authDialog.js?v=20261130-sim-v23';
+import { openAuth } from '../components/authDialog.js?v=20261130-sim-v24';
 
 export async function renderProfile(outlet) {
   const shell = (inner) => {
