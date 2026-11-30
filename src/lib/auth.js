@@ -18,13 +18,14 @@ const emit = () => listeners.forEach((fn) => fn(user));
 /* ---------- friendly errors ---------- */
 function friendly(err) {
   const m = String(err?.message || '').toLowerCase();
-  if (m.includes('invalid login')) return 'Wrong email or password.';
-  if (m.includes('not confirmed')) return 'Please confirm your email first. Check your inbox.';
-  if (m.includes('already registered')) return 'That email already has an account. Try signing in.';
+  if (m.includes('invalid login') || m.includes('invalid credentials')) return 'Wrong email or password.';
+  if (m.includes('confirm') || m.includes('not confirmed') || m.includes('unconfirmed')) return 'Check your email to confirm your account, then sign in.';
+  if (m.includes('already registered') || m.includes('user already')) return 'That email already has an account. Try signing in.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts. Wait a minute and try again.';
   if (m.includes('different from the old')) return 'Your new password must be different from the old one.';
-  if (m.includes('password')) return 'Choose a stronger password (at least 8 characters).';
-  if (m.includes('fetch') || m.includes('network')) return 'Could not reach the server. Check your connection.';
+  if (m.includes('at least 6') || m.includes('less than 6')) return 'Password must be at least 6 characters.';
+  if (m.includes('weak password') || m.includes('password')) return 'Choose a stronger password (at least 8 characters, a number and a symbol).';
+  if (m.includes('fetch') || m.includes('network') || m.includes('failed to fetch')) return 'Could not reach the server. Check your connection and try again.';
   return 'Something went wrong. Please try again.';
 }
 async function client() {
@@ -46,8 +47,13 @@ export async function initAuth() {
     }
     if ((next?.id ?? null) !== (user?.id ?? null)) setTimeout(() => setUser(next), 0);
   });
-  const { data } = await sb.auth.getSession();
-  await setUser(data.session?.user ?? null);
+  try {
+    const { data } = await sb.auth.getSession();
+    await setUser(data.session?.user ?? null);
+  } catch {
+    user = null;
+    emit();
+  }
   markReady();
 }
 
@@ -61,7 +67,7 @@ export async function signUp(email, password) {
   try {
     const sb = await client();
     const { data, error } = await sb.auth.signUp({
-      email, password, options: { emailRedirectTo: location.origin + location.pathname },
+      email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname },
     });
     if (error) throw error;
     return { needsConfirm: !data.session };
@@ -79,7 +85,7 @@ export async function signIn(email, password) {
 export async function requestPasswordReset(email) {
   try {
     const sb = await client();
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
     if (error) throw error;
   } catch (err) { throw new Error(friendly(err)); }
 }
@@ -99,7 +105,7 @@ export async function requestDeleteLink() {
     if (!user?.email) throw new Error('Please sign in first.');
     const { error } = await sb.auth.signInWithOtp({
       email: user.email,
-      options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + '?confirm=delete' },
+      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + window.location.pathname + '?confirm=delete' },
     });
     if (error) throw error;
   } catch (err) { throw new Error(friendly(err)); }
@@ -123,7 +129,7 @@ export async function deleteAccount() {
 
 export async function signOut() {
   const sb = await getClient();
-  if (sb) await sb.auth.signOut();
+  if (sb) { try { await sb.auth.signOut(); } catch { /* still clear this device below */ } }
   // Clear this device so the next person to sign in here doesn't inherit these results.
   resetProgress();
   user = null;

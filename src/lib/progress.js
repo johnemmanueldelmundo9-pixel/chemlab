@@ -1,6 +1,6 @@
 // Learner progress, stored in the browser (no account needed).
 // Shape: { [moduleId]: ["lesson-1", "sim-1", "calc-2", "quiz", ...] }
-import { MODULES, totalItems } from '../data/modules.js?v=20261129-sim-v20';
+import { MODULES, totalItems } from '../data/modules.js?v=20261129-sim-v22';
 
 const KEY = 'chemlab:progress:v1';
 

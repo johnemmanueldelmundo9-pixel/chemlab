@@ -4,12 +4,19 @@ import {
   CELL_PRESETS, cellPreset, createCellState, startCell, stepCell, ease,
   REDOX_PRESETS, redoxPreset, BALANCER_STEPS, createBalancerState, nextBalancerStep,
   playBalancer, stepBalancer,
-} from './chemistry/electroModels.js?v=20261129-sim-v20';
+} from './chemistry/electroModels.js?v=20261129-sim-v22';
 
 const $ = (r, s) => r.querySelector(s);
 const $$ = (r, s) => [...r.querySelectorAll(s)];
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 const reduce = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// ASCII model notation -> HTML subscripts/superscripts. iOS-safe: no Unicode superscript glyphs.
+function chem(s) {
+  return String(s)
+    .replace(/([A-Za-z0-9])([+-])(?=\s|$|\)|,|\|)/g, '$1<sup>$2</sup>')
+    .replace(/(^|\s)(\d[+-])(?=\s|$|\)|,|\|)/g, '$1<sup>$2</sup>')
+    .replace(/([A-Z][a-z]?)(\d+)/g, '$1<sub>$2</sub>');
+}
 function theme(cv) {
   const cs = getComputedStyle(cv), get = (k, fb) => (cs.getPropertyValue(`--${k}`) || '').trim() || fb;
   return { ink: get('ink-3', '#5A737A'), line: get('line', '#C9D8D5'), brand: get('brand', '#0B6E75'), accent: get('accent', '#D55F2A'), paper: get('surface', '#FFFFFF') };
@@ -21,21 +28,21 @@ export function electrochemicalCellLab(host) {
   let state = createCellState('zncu'), rafId = null, last = 0, io = null, mo = null;
   host.innerHTML = `<div class="wd-body sim-one-click cl-wd ec-lab">
     <div class="sim-presets" role="group" aria-label="Cell presets">
-      ${CELL_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-cell="${p.id}">${p.label}</button>`).join('')}
+      ${CELL_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-cell="${p.id}">${chem(p.label)}</button>`).join('')}
     </div>
     <div class="sim-runbar"><button type="button" class="btn btn-primary btn-sm" data-run>Run Cell Animation</button></div>
     <canvas class="cl-canvas" width="${W * D}" height="${H * D}" data-logical-w="${W}" data-logical-h="${H}" role="img" aria-label="Original ChemLab electrochemical cell showing electrons in the wire, ions in the salt bridge and metal plating"></canvas>
-    <dl class="sim-readout"><div><dt>Cell potential</dt><dd data-r="e" aria-live="polite">+1.10 V</dd></div><div><dt>Electron flow</dt><dd data-r="flow">Anode → Cathode</dd></div><div><dt>Ion flow</dt><dd data-r="ions">Anions → anode · Cations → cathode</dd></div></dl>
+    <dl class="sim-readout"><div><dt>Cell potential</dt><dd data-r="e" aria-live="polite">+1.10 V</dd></div><div><dt>Electron flow</dt><dd data-r="flow">Anode -> Cathode</dd></div><div><dt>Ion flow</dt><dd data-r="ions">Anions -> anode · Cations -> cathode</dd></div></dl>
     <p class="sim-caption" data-r="note" role="status" aria-live="polite"></p>
   </div>`;
   const cv = $(host, 'canvas'), g = cv.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0);
 
   function sync() {
     const p = cellPreset(state.id);
-    $(host, '[data-r="e"]').textContent = `${p.E >= 0 ? '+' : '−'}${Math.abs(p.E).toFixed(2)} V`;
-    $(host, '[data-r="flow"]').textContent = p.type === 'electrolytic' ? 'Power source → cathode' : 'Anode → Cathode';
-    $(host, '[data-r="ions"]').textContent = 'Anions → anode · Cations → cathode';
-    $(host, '[data-r="note"]').textContent = p.note;
+    $(host, '[data-r="e"]').textContent = `${p.E >= 0 ? '+' : '-'}${Math.abs(p.E).toFixed(2)} V`;
+    $(host, '[data-r="flow"]').textContent = p.type === 'electrolytic' ? 'Power source -> cathode' : 'Anode -> Cathode';
+    $(host, '[data-r="ions"]').textContent = 'Anions -> anode · Cations -> cathode';
+    $(host, '[data-r="note"]').innerHTML = chem(p.note);
     $$(host, '[data-cell]').forEach((b) => { const on = b.dataset.cell === state.id; b.classList.toggle('is-current', on); b.setAttribute('aria-pressed', String(on)); });
   }
   function draw() {
@@ -49,7 +56,7 @@ export function electrochemicalCellLab(host) {
     g.beginPath(); g.moveTo(anodeX, wireY); g.lineTo(anodeX, 200); g.moveTo(cathodeX, wireY); g.lineTo(cathodeX, 200); g.stroke();
     g.strokeStyle = t.line; g.lineWidth = 2; g.strokeRect(245, 28, 70, 40);
     g.fillStyle = t.brand; g.font = '600 15px ui-monospace, monospace'; g.textAlign = 'center';
-    g.fillText(`${p.E >= 0 ? '+' : '−'}${Math.abs(p.E).toFixed(2)} V`, 280, 54);
+    g.fillText(`${p.E >= 0 ? '+' : '-'}${Math.abs(p.E).toFixed(2)} V`, 280, 54);
     if (p.type === 'electrolytic') { g.fillStyle = t.accent; g.font = '600 10px system-ui, sans-serif'; g.fillText('EXTERNAL POWER', 280, 22); }
     // beakers: one frame each
     for (const b of [left, right]) {
@@ -82,8 +89,8 @@ export function electrochemicalCellLab(host) {
     dot(310 + 12 * anim, 94 - 12 * anim, t.brand, 3); // cation toward cathode
     // electrode labels
     g.fillStyle = t.ink; g.font = '600 12px system-ui, sans-serif';
-    g.fillText(`ANODE (${p.type === 'electrolytic' ? '+' : '−'})`, 160, 248);
-    g.fillText(`CATHODE (${p.type === 'electrolytic' ? '−' : '+'})`, 400, 248);
+    g.fillText(`ANODE (${p.type === 'electrolytic' ? '+' : '-'})`, 160, 248);
+    g.fillText(`CATHODE (${p.type === 'electrolytic' ? '-' : '+'})`, 400, 248);
     g.fillStyle = t.mod || t.ink; g.font = '11px ui-monospace, monospace';
     g.fillText(p.anodeIon, 160, 172); g.fillText(p.cathodeIon, 400, 172);
   }
@@ -114,7 +121,7 @@ export function redoxBalancer(host) {
   let state = createBalancerState('mno4fe'), rafId = null, last = 0, io = null, mo = null;
   host.innerHTML = `<div class="wd-body sim-one-click cl-wd ec-balancer">
     <div class="sim-presets" role="group" aria-label="Redox presets">
-      ${REDOX_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-redox="${p.id}">${p.label}</button>`).join('')}
+      ${REDOX_PRESETS.map((p) => `<button type="button" class="btn sim-preset" data-redox="${p.id}">${chem(p.label)}</button>`).join('')}
     </div>
     <div class="sim-runbar"><button type="button" class="btn btn-ghost btn-sm" data-next-step>Next Step</button><button type="button" class="btn btn-primary btn-sm" data-play>Play Full Balance</button></div>
     <canvas class="cl-canvas" width="${W * D}" height="${H * D}" data-logical-w="${W}" data-logical-h="${H}" role="img" aria-label="Original ChemLab half-reaction visualizer with step highlight"></canvas>
@@ -130,8 +137,8 @@ export function redoxBalancer(host) {
     const p = redoxPreset(state.id);
     $$(host, '[data-redox]').forEach((b) => { const on = b.dataset.redox === state.id; b.classList.toggle('is-current', on); b.setAttribute('aria-pressed', String(on)); });
     $$(host, '[data-step]').forEach((li) => li.classList.toggle('is-current', Number(li.dataset.step) === state.step));
-    $(host, '[data-r="stage"]').textContent = `Step ${state.step + 1} — ${BALANCER_STEPS[state.step]}: ${stages(p)[state.step]}`;
-    $(host, '[data-r="final"]').textContent = state.step === BALANCER_STEPS.length - 1 ? p.final : '';
+    $(host, '[data-r="stage"]').innerHTML = chem(`Step ${state.step + 1} — ${BALANCER_STEPS[state.step]}: ${stages(p)[state.step]}`);
+    $(host, '[data-r="final"]').innerHTML = state.step === BALANCER_STEPS.length - 1 ? chem(p.final) : '';
     $(host, '[data-r="caption"]').textContent = `${p.medium === 'basic' ? 'Basic' : 'Acidic'} solution · ${p.n} electrons transferred`;
     draw();
   }

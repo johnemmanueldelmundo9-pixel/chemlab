@@ -1,9 +1,10 @@
 // Tiny hash router: works on any static host (Vercel, GitHub Pages, XAMPP) with no server config.
-import { renderHome } from './pages/home.js?v=20261129-sim-v20';
-import { renderModule, renderNotFound } from './pages/module.js?v=20261129-sim-v20';
-import { renderConfirmDelete } from './pages/confirmDelete.js?v=20261129-sim-v20';
-import { renderPeriodic } from './pages/periodic.js?v=20261129-sim-v20';
-import { renderLegal } from './pages/legal.js?v=20261129-sim-v20';
+import { renderHome } from './pages/home.js?v=20261129-sim-v22';
+import { renderModule, renderNotFound } from './pages/module.js?v=20261129-sim-v22';
+import { renderConfirmDelete } from './pages/confirmDelete.js?v=20261129-sim-v22';
+import { renderProfile } from './pages/profile.js?v=20261129-sim-v22';
+import { renderPeriodic } from './pages/periodic.js?v=20261129-sim-v22';
+import { renderLegal } from './pages/legal.js?v=20261129-sim-v22';
 
 const HOME_SECTIONS = ['modules', 'how-it-works', 'ai-tutor'];
 const LEGAL_PAGES = ['privacy', 'terms', 'cookies', 'accessibility', 'credits', 'contact'];
@@ -26,6 +27,9 @@ export function startRouter(outlet) {
       scrollTo(0, 0);
     } else if (head === 'confirm-delete') {
       renderConfirmDelete(outlet);
+      scrollTo(0, 0);
+    } else if (head === 'profile') {
+      renderProfile(outlet);
       scrollTo(0, 0);
     } else if (head === 'quiz' && arg) {
       renderModule(outlet, arg, 'quiz');

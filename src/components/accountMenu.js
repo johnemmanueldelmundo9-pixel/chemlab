@@ -1,6 +1,6 @@
 // Header account area: Sign in / Sign up when logged out, an avatar menu when logged in.
-import { onAuthChange, signOut } from '../lib/auth.js';
-import { openAuth } from './authDialog.js';
+import { onAuthChange, signOut } from '../lib/auth.js?v=20261129-sim-v22';
+import { openAuth } from './authDialog.js?v=20261129-sim-v22';
 import { openDeleteDialog } from './deleteDialog.js';
 
 export function mountAccount(slot) {
@@ -15,13 +15,17 @@ export function mountAccount(slot) {
   }
   function renderIn(user) {
     root.innerHTML = `
+      <a class="acct-pill" href="#/profile" title="Open profile" aria-label="Open profile"></a>
       <button type="button" class="acct-btn" aria-haspopup="menu" aria-controls="acct-menu" aria-expanded="false" aria-label="Account menu"></button>
       <div class="acct-menu" id="acct-menu" role="menu" hidden>
         <div class="acct-email"></div>
+        <button type="button" role="menuitem" data-act="profile">Profile</button>
         <button type="button" role="menuitem" data-act="signout">Log out</button>
         <button type="button" role="menuitem" data-act="delete" class="acct-danger">Delete account</button>
       </div>`;
-    root.querySelector('.acct-btn').textContent = (user.email || '?')[0].toUpperCase();
+    const label = user.email || 'Profile';
+    root.querySelector('.acct-btn').textContent = label[0].toUpperCase();
+    root.querySelector('.acct-pill').textContent = label;
     root.querySelector('.acct-email').textContent = user.email || '';
   }
 
@@ -36,6 +40,7 @@ export function mountAccount(slot) {
   root.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'signin' || act === 'signup') openAuth(act);
+    else if (act === 'profile') { toggleMenu(false); location.hash = '#/profile'; }
     else if (act === 'signout') { toggleMenu(false); await signOut(); }
     else if (act === 'delete') { toggleMenu(false); openDeleteDialog(); }
     else if (e.target.closest('.acct-btn')) toggleMenu(root.querySelector('.acct-menu').hidden);

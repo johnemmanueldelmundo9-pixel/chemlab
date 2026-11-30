@@ -22,6 +22,7 @@ export const ICONS = {
   close: wrap('<path d="M6 6l12 12M18 6L6 18"/>'),
   send: wrap('<path d="M4 4l16 8-16 8 3-8-3-8z"/><path d="M7 12h13"/>'),
   stop: wrap('<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>'),
+  person: wrap('<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
 };
 
 export const icon = (name) => ICONS[name] || '';

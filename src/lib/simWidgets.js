@@ -1,6 +1,6 @@
 // Teaching simulations. Controls -> live visual -> readout -> one "what to notice" line.
 import { molarity, equilibriumShift, cellPotential, faraday } from './chemistry/simulations.js';
-import * as SOLUTION_MODEL from './chemistry/simDemoModels.js?v=20261129-sim-v20';
+import * as SOLUTION_MODEL from './chemistry/simDemoModels.js?v=20261129-sim-v22';
 
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
 const frame = (id, controls, stage, readout, notice) => `

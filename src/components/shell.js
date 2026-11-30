@@ -2,7 +2,7 @@
 import { icon } from '../lib/icons.js';
 import { toggleTheme } from '../lib/theme.js';
 import { resetProgress } from '../lib/progress.js';
-import { clearRemoteProgress } from '../lib/auth.js';
+import { clearRemoteProgress } from '../lib/auth.js?v=20261129-sim-v22';
 import { mountAccount } from './accountMenu.js';
 import { mountSavePrompt } from './savePrompt.js';
 import { mountChat } from './chat.js';
@@ -37,6 +37,12 @@ export function mountShell() {
       </div>
     </header>
     <main id="main" tabindex="-1"></main>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a href="#/" data-nav="home">${icon('flask')}<span>Home</span></a>
+      <a href="#/modules" data-nav="modules">${icon('book')}<span>Modules</span></a>
+      <a href="#/periodic-table" data-nav="periodic">${icon('table')}<span>Table</span></a>
+      <a href="#/profile" data-nav="profile">${icon('person')}<span>Profile</span></a>
+    </nav>
     <footer class="site-footer">
       <div class="container">
         <span>© ${new Date().getFullYear()} ChemLab · A free student project for learning chemistry.</span>
@@ -60,6 +66,18 @@ export function mountShell() {
       location.reload();
     }
   });
+  const mobileNav = app.querySelector('.mobile-nav');
+  const syncMobileNav = () => {
+    const hash = location.hash || '#/';
+    mobileNav.querySelectorAll('a').forEach((a) => {
+      const on = a.getAttribute('href') === hash || (hash === '#/' && a.dataset.nav === 'home');
+      a.classList.toggle('is-current', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  };
+  addEventListener('hashchange', syncMobileNav);
+  syncMobileNav();
+
   mountAccount(app.querySelector('.header-actions'));
   mountSavePrompt();
   mountChat(app);

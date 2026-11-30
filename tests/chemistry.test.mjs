@@ -674,6 +674,48 @@ for (const key of Object.keys(SUBSTANCES)) {
   assert.ok(solversSrc.includes("['w', 'electrochemicalCellLab']") && solversSrc.includes("['w', 'redoxBalancer']"));
   assert.ok(css.includes('.ec-steps') && css.includes('.ec-stage'));
   assert.ok(!/Module 9|id: 'electrochemistry-2'/.test(modSrc), 'no extra module');
+  for (const rel of ['../src/lib/chemistry/electroModels.js', '../src/lib/electroWidgets.js', '../src/lib/electroCalcWidgets.js']) {
+    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+    assert.ok(!/[\u207B\u207A]/.test(src), `${rel} must not contain Unicode superscript signs (iOS boxes)`);
+  }
+  assert.ok(simSrc.includes('function chem(') && calcSrc.includes('function chem('), 'HTML views render ASCII notation with sup/sub elements');
+  assert.ok(calcSrc.includes('data-k="custom"') && calcSrc.includes('data-custom'), 'custom E° input mode present');
+  assert.ok(calcSrc.includes('Preset examples (from lecture)'), 'preset sub-label present in all calculators');
+  assert.ok(css.includes('word-break:break-word') && css.includes('box-sizing:border-box') && css.includes('max-width:480px'), 'mobile fit rules present');
+}
+
+// Auth configuration, friendly errors and the restored Profile route.
+{
+  const config = readFileSync(new URL('../src/config.js', import.meta.url), 'utf8');
+  const auth = readFileSync(new URL('../src/lib/auth.js', import.meta.url), 'utf8');
+  const dialog = readFileSync(new URL('../src/components/authDialog.js', import.meta.url), 'utf8');
+  const account = readFileSync(new URL('../src/components/accountMenu.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/components/shell.js', import.meta.url), 'utf8');
+  const router = readFileSync(new URL('../src/router.js', import.meta.url), 'utf8');
+  const profile = readFileSync(new URL('../src/pages/profile.js', import.meta.url), 'utf8');
+  const icons = readFileSync(new URL('../src/lib/icons.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../reskin.css', import.meta.url), 'utf8');
+  assert.match(config, /SUPABASE_URL\s*=\s*'https:\/\/[a-z0-9-]+\.supabase\.co'/);
+  assert.match(config, /SUPABASE_ANON_KEY\s*=\s*'sb_publishable_/);
+  assert.ok(!/(?:URL|KEY)\s*=\s*['"][^'"]*service_role/i.test(config), 'no service_role key in client config');
+  assert.equal((auth.match(/window\.location\.origin \+ window\.location\.pathname/g) || []).length, 3, 'signup, reset and delete redirects use window.location');
+  assert.ok(auth.includes('Check your email to confirm your account') && auth.includes('Password must be at least 6 characters.'));
+  assert.ok(auth.includes('catch { /* still clear this device below */ }'), 'signOut fails soft locally');
+  assert.ok(dialog.includes('pw.length < 6') && dialog.includes('Check your email to confirm your account'));
+  assert.ok(router.includes("head === 'profile'") && router.includes('renderProfile('));
+  assert.ok(profile.includes('Sign in to see your profile') && profile.includes('#/confirm-delete') && profile.includes('requestPasswordReset('));
+  assert.ok(account.includes('acct-pill') && account.includes('data-act="profile"'));
+  assert.ok(shell.includes('mobile-nav') && shell.includes("icon('person')"));
+  assert.ok(icons.includes('person:'));
+  assert.ok(css.includes('.mobile-nav') && css.includes('.acct-pill') && css.includes('.profile-card'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const version = html.match(/\?v=([^'"\s]+)/)?.[1];
+  assert.ok(version, 'index.html declares a cache-bust token');
+  for (const rel of ['../src/components/shell.js', '../src/components/authDialog.js', '../src/components/savePrompt.js',
+    '../src/components/deleteDialog.js', '../src/components/accountMenu.js', '../src/pages/confirmDelete.js',
+    '../src/pages/legal.js', '../src/pages/profile.js', '../src/main.js']) {
+    assert.ok(readFileSync(new URL(rel, import.meta.url), 'utf8').includes(`auth.js?v=${version}`), `${rel} uses the same auth module instance`);
+  }
 }
 
 /* --- Stage 3 P2 documentation notes -------------------------------------- */

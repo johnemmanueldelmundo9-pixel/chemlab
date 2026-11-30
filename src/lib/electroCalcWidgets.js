@@ -1,19 +1,29 @@
 // Original ChemLab Electrochemistry calculators — "ballpoint pen on exam paper" worksheets.
 // Shared written-solution layout from solverWidgets.js; pure redox maths from chemistry/redox.js.
-import { worksheet } from './solverWidgets.js?v=20261129-sim-v20';
+import { worksheet } from './solverWidgets.js?v=20261129-sim-v22';
 import { parseIon, oxidationNumbers, POTENTIALS, potential } from './chemistry/redox.js';
-import { F } from './chemistry/electroModels.js?v=20261129-sim-v20';
+import { F } from './chemistry/electroModels.js?v=20261129-sim-v22';
 
 const $ = (r, s) => r.querySelector(s);
 const $$ = (r, s) => [...r.querySelectorAll(s)];
-const fmt = (x) => (x > 0 ? `+${x}` : x < 0 ? `−${Math.abs(x)}` : '0');
-const fmt2 = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(2)}`;
+const fmt = (x) => (x > 0 ? `+${x}` : x < 0 ? `-${Math.abs(x)}` : '0');
+const fmt2 = (x) => `${x >= 0 ? '+' : '-'}${Math.abs(x).toFixed(2)}`;
 const sub = (s) => String(s).replace(/(\d+)/g, '<sub>$1</sub>');
+// ASCII model notation -> HTML subscripts/superscripts. iOS-safe: no Unicode superscript glyphs.
+function chem(s) {
+  return String(s)
+    .replace(/([A-Za-z0-9])([+-])(?=\s|$|\)|,|\|)/g, '$1<sup>$2</sup>')
+    .replace(/(^|\s)(\d[+-])(?=\s|$|\)|,|\|)/g, '$1<sup>$2</sup>')
+    .replace(/([A-Z][a-z]?)(\d+)/g, '$1<sub>$2</sub>');
+}
+const W = (o) => worksheet(Object.fromEntries(Object.entries(o).map(([k, v]) => [k,
+  Array.isArray(v) ? v.map((pair) => Array.isArray(pair) ? pair.map((x) => chem(x)) : chem(pair)) : chem(v)])));
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 const lcm = (a, b) => (a * b) / gcd(a, b);
 
 function shell(h, { intro, controls, presets = '', solveLabel = 'Solve on paper' }) {
   h.innerHTML = `<div class="wd-body ws-calc"><p class="wd-hint">${intro}</p>
+    <p class="ec-preset-hint">Preset examples (from lecture) — or enter your own values below:</p>
     ${presets}
     <div class="wd-row">${controls}</div>
     <div class="sim-runbar"><button type="button" class="btn btn-primary btn-sm" data-solve>${solveLabel}</button></div>
@@ -26,22 +36,22 @@ const select = (key, label, options) =>
 
 /* ---------- calc-1: oxidation number finder ---------- */
 const OX_PRESETS = [
-  ['H2O', 'H₂O'], ['CO2', 'CO₂'], ['NH3', 'NH₃'], ['Fe2O3', 'Fe₂O₃'],
-  ['H2SO4', 'H₂SO₄'], ['NO3-', 'NO₃⁻'], ['MnO4-', 'MnO₄⁻'], ['Cr2O7 2-', 'Cr₂O₇²⁻'],
-  ['H2O2', 'H₂O₂'], ['OF2', 'OF₂'], ['Ca3N2', 'Ca₃N₂'], ['SF6', 'SF₆'],
+  ['H2O', 'H2O'], ['CO2', 'CO2'], ['NH3', 'NH3'], ['Fe2O3', 'Fe2O3'],
+  ['H2SO4', 'H2SO4'], ['NO3-', 'NO3-'], ['MnO4-', 'MnO4-'], ['Cr2O7 2-', 'Cr2O7 2-'],
+  ['H2O2', 'H2O2'], ['OF2', 'OF2'], ['Ca3N2', 'Ca3N2'], ['SF6', 'SF6'],
 ];
 const OX_EQUATION = {
-  H2O: ['2(+1) + x = 0', 'x = −2 for O'], CO2: ['x + 2(−2) = 0', 'x = +4 for C'],
-  NH3: ['x + 3(+1) = 0', 'x = −3 for N'], Fe2O3: ['2x + 3(−2) = 0', 'x = +3 for Fe'],
-  H2SO4: ['2(+1) + x + 4(−2) = 0', 'x = +6 for S'], 'NO3-': ['x + 3(−2) = −1', 'x = +5 for N'],
-  'MnO4-': ['x + 4(−2) = −1', 'x = +7 for Mn'], 'Cr2O7 2-': ['2x + 7(−2) = −2', 'x = +6 for Cr'],
-  H2O2: ['2(+1) + 2x = 0', 'x = −1 for O (peroxide)'], OF2: ['x + 2(−1) = 0', 'x = +2 for O (OF₂)'],
-  Ca3N2: ['3(+2) + 2x = 0', 'x = −3 for N'], SF6: ['x + 6(−1) = 0', 'x = +6 for S'],
+  H2O: ['2(+1) + x = 0', 'x = -2 for O'], CO2: ['x + 2(-2) = 0', 'x = +4 for C'],
+  NH3: ['x + 3(+1) = 0', 'x = -3 for N'], Fe2O3: ['2x + 3(-2) = 0', 'x = +3 for Fe'],
+  H2SO4: ['2(+1) + x + 4(-2) = 0', 'x = +6 for S'], 'NO3-': ['x + 3(-2) = -1', 'x = +5 for N'],
+  'MnO4-': ['x + 4(-2) = -1', 'x = +7 for Mn'], 'Cr2O7 2-': ['2x + 7(-2) = -2', 'x = +6 for Cr'],
+  H2O2: ['2(+1) + 2x = 0', 'x = -1 for O (peroxide)'], OF2: ['x + 2(-1) = 0', 'x = +2 for O (OF2)'],
+  Ca3N2: ['3(+2) + 2x = 0', 'x = -3 for N'], SF6: ['x + 6(-1) = 0', 'x = +6 for S'],
 };
 export function oxidationNumberFinder(h) {
   shell(h, {
     intro: 'Assign oxidation numbers with the class rules, then show the algebraic equation exactly as it is written on the exam.',
-    presets: `<div class="ws-presets" role="group" aria-label="Class substances">${OX_PRESETS.map(([v, l]) => `<button type="button" class="btn btn-ghost btn-sm" data-ox="${v}">${l}</button>`).join('')}</div>`,
+    presets: `<div class="ws-presets" role="group" aria-label="Class substances">${OX_PRESETS.map(([v, l]) => `<button type="button" class="btn btn-ghost btn-sm" data-ox="${v}">${chem(l)}</button>`).join('')}</div>`,
     controls: select('species', 'Class substance', [['custom', 'Custom species — write counts and charge'], ...OX_PRESETS]) +
       input('counts', 'Atom counts (e.g. Mn1 O4)', 'Mn1 O4', 'text', 'style="grid-column:1/-1"') +
       input('charge', 'Overall charge', '-1'),
@@ -60,7 +70,7 @@ export function oxidationNumberFinder(h) {
       sp = Object.keys(counts).length ? { counts, charge } : null;
       equation = null;
     }
-    if (!sp) { out.innerHTML = '<p class="wd-warn">Write a species such as Mn1 O4 with a charge of −1.</p>'; return; }
+    if (!sp) { out.innerHTML = '<p class="wd-warn">Write a species such as Mn1 O4 with a charge of -1.</p>'; return; }
     const on = oxidationNumbers(sp);
     if (!on) { out.innerHTML = '<p class="wd-warn">These rules cannot decide a unique oxidation number; enter the ions separately.</p>'; return; }
     if (!equation) {
@@ -70,10 +80,10 @@ export function oxidationNumberFinder(h) {
       equation = [`${terms} = ${sp.charge}`, `x = ${fmt(on[unknown])} for ${unknown}`];
     }
     const rows = Object.entries(on).map(([e, v]) => `<li>${e}: <strong>${fmt(v)}</strong></li>`).join('');
-    out.innerHTML = worksheet({
+    out.innerHTML = W({
       given: [['Species', sub(sp.formula || Object.keys(sp.counts).join(''))], ['Overall charge', fmt(sp.charge)]],
       required: 'Oxidation number of every element in the species.',
-      formula: ['Free element = 0 · monatomic ion = charge · O = −2 (peroxide −1, OF₂ +2) · H = +1 (hydride −1)', 'Algebraic sum of all oxidation numbers = species charge.'],
+      formula: ['Free element = 0 · monatomic ion = charge · O = -2 (peroxide -1, OF2 +2) · H = +1 (hydride -1)', 'Algebraic sum of all oxidation numbers = species charge.'],
       steps: [
         `List the counts: ${Object.entries(sp.counts).map(([e, n]) => `${e}${n > 1 ? `<sub>${n}</sub>` : ''}`).join(' + ')}.`,
         `Apply the fixed rules and leave the unknown as x: <strong>${equation[0]}</strong>.`,
@@ -82,7 +92,7 @@ export function oxidationNumberFinder(h) {
       ],
       answer: Object.entries(on).map(([e, v]) => `${e} = ${fmt(v)}`).join(', '),
       meaning: 'An increase means oxidation (loss of electrons); a decrease means reduction (gain).',
-      tip: 'Write the equation first, then solve for x. In MnO₄⁻: x + 4(−2) = −1, so x = +7.',
+      tip: 'Write the equation first, then solve for x. In MnO4-: x + 4(-2) = -1, so x = +7.',
     });
   };
   $$(h, '[data-ox]').forEach((b) => b.addEventListener('click', () => {
@@ -103,32 +113,52 @@ export function oxidationNumberFinder(h) {
 }
 
 /* ---------- calc-2: standard cell potential ---------- */
-const CLASS_POTS = [['Ag', 'Ag⁺ + e⁻ → Ag', 0.80, 1], ['Cu', 'Cu²⁺ + 2e⁻ → Cu', 0.34, 2],
-  ['H', '2H⁺ + 2e⁻ → H₂', 0.00, 2], ['Fe', 'Fe²⁺ + 2e⁻ → Fe', -0.44, 2],
-  ['Zn', 'Zn²⁺ + 2e⁻ → Zn', -0.76, 2], ['Al', 'Al³⁺ + 3e⁻ → Al', -1.66, 3]];
+const CLASS_POTS = [['Ag', 'Ag+ + e- -> Ag', 0.80, 1], ['Cu', 'Cu2+ + 2e- -> Cu', 0.34, 2],
+  ['H', '2H+ + 2e- -> H2', 0.00, 2], ['Fe', 'Fe2+ + 2e- -> Fe', -0.44, 2],
+  ['Zn', 'Zn2+ + 2e- -> Zn', -0.76, 2], ['Al', 'Al3+ + 3e- -> Al', -1.66, 3]];
 export function cellPotentialWorksheet(h) {
   shell(h, {
-    intro: 'E°cell = E°cathode − E°anode. The more positive reduction potential is the cathode. E° is intensive — never multiply it when balancing electrons.',
+    intro: 'E°cell = E°cathode - E°anode. The more positive reduction potential is the cathode. E° is intensive — never multiply it when balancing electrons.',
     presets: `<div class="ws-presets" role="group" aria-label="Class cells">${[['zncu', 'Zn / Cu'], ['fecu', 'Fe / Cu'], ['alcu', 'Al / Cu'], ['cuag', 'Cu / Ag']].map(([v, l]) => `<button type="button" class="btn btn-ghost btn-sm" data-cp="${v}">${l}</button>`).join('')}</div>`,
-    controls: select('cathode', 'Cathode (reduction)', CLASS_POTS.map(([id, l, E]) => [id, `${l} (${fmt(E)} V)`])) +
-      select('anode', 'Anode (oxidation)', CLASS_POTS.map(([id, l, E]) => [id, `${l} (${fmt(E)} V)`])),
+    controls: `<label class="wd-field ec-custom-toggle"><span>Custom E° values (any half-cells)</span><input type="checkbox" data-k="custom"></label>` +
+      select('cathode', 'Cathode (reduction)', CLASS_POTS.map(([id, l, E]) => [id, `${l} (${fmt(E)} V)`])) +
+      select('anode', 'Anode (oxidation)', CLASS_POTS.map(([id, l, E]) => [id, `${l} (${fmt(E)} V)`])) +
+      `<div class="ec-custom" data-custom hidden style="grid-column:1/-1">` +
+        input('ecustom', 'Custom E° cathode (V)', '0.80') +
+        input('eacustom', 'Custom E° anode (V)', '0.34') +
+        input('ncustom', 'Electrons transferred n', '2') +
+      `</div>`,
     solveLabel: 'Write cell potential',
   });
   const out = $(h, '.wd-out');
+  const customOn = () => $(h, '[data-k="custom"]').checked;
   const solve = () => {
-    const cId = $(h, '[data-k="cathode"]').value, aId = $(h, '[data-k="anode"]').value;
-    if (cId === aId) { out.innerHTML = '<p class="wd-warn">Pick two different half-cells.</p>'; return; }
-    const c = potential(cId), a = potential(aId), E = c.E - a.E, n = lcm(c.n, a.n);
-    const ox = a.label.replace('→', '←');
-    out.innerHTML = worksheet({
-      given: [['E° cathode', `${fmt(c.E)} V (${c.label})`], ['E° anode', `${fmt(a.E)} V (${a.label})`]],
+    let cLabel, aLabel, oxLabel, E, n, cE, aE, cN, aN;
+    if (customOn()) {
+      cE = Number($(h, '[data-k="ecustom"]').value);
+      aE = Number($(h, '[data-k="eacustom"]').value);
+      n = Math.max(1, Math.round(Number($(h, '[data-k="ncustom"]').value) || 2));
+      if (!Number.isFinite(cE) || !Number.isFinite(aE)) { out.innerHTML = '<p class="wd-warn">Enter numeric E° values for both half-cells.</p>'; return; }
+      E = cE - aE; cN = n; aN = n;
+      cLabel = `Custom cathode reduction (E° = ${fmt2(cE)} V)`;
+      aLabel = `Custom anode reduction (E° = ${fmt2(aE)} V)`;
+      oxLabel = 'Custom anode oxidation (the reverse of its tabulated reduction)';
+    } else {
+      const cId = $(h, '[data-k="cathode"]').value, aId = $(h, '[data-k="anode"]').value;
+      if (cId === aId) { out.innerHTML = '<p class="wd-warn">Pick two different half-cells, or enable custom E° values.</p>'; return; }
+      const c = potential(cId), a = potential(aId);
+      cE = c.E; aE = a.E; E = c.E - a.E; n = lcm(c.n, a.n); cN = c.n; aN = a.n;
+      cLabel = c.label; aLabel = a.label; oxLabel = a.label.replace('->', '<-');
+    }
+    out.innerHTML = W({
+      given: [['E° cathode', `${fmt2(cE)} V (${cLabel})`], ['E° anode', `${fmt2(aE)} V (${aLabel})`]],
       required: 'E°cell, the electron count n and the spontaneity call.',
-      formula: ['E°cell = E°cathode − E°anode', 'n = LCM(e⁻ lost, e⁻ gained) = LCM of the two half-reaction electron counts.'],
+      formula: ['E°cell = E°cathode - E°anode', 'n = LCM(e- lost, e- gained); for custom values n is the electrons given in the problem.'],
       steps: [
-        `Reduction at cathode: ${c.label}.`,
-        `Oxidation at anode: ${ox}.`,
-        `Electrons: LCM(${c.n}, ${a.n}) = ${n}; multiply halves by ${n / c.n} and ${n / a.n}. E° is <strong>not</strong> multiplied.`,
-        `E°cell = ${fmt(c.E)} − (${fmt(a.E)}) = <strong>${fmt(E)} V</strong>.`,
+        `Reduction at cathode: ${cLabel}.`,
+        `Oxidation at anode: ${oxLabel}.`,
+        `Electrons: LCM(${cN}, ${aN}) = ${n}; multiply halves by ${n / cN} and ${n / aN}. E° is <strong>not</strong> multiplied.`,
+        `E°cell = ${fmt2(cE)} - (${fmt2(aE)}) = <strong>${fmt2(E)} V</strong>.`,
       ],
       answer: `${fmt2(E)} V · n = ${n} · ${E > 0 ? 'spontaneous galvanic cell' : 'nonspontaneous as written'}`,
       meaning: 'A more positive E°red takes electrons and becomes the cathode.',
@@ -136,12 +166,20 @@ export function cellPotentialWorksheet(h) {
     });
   };
   const pairs = { zncu: ['Cu', 'Zn'], fecu: ['Cu', 'Fe'], alcu: ['Cu', 'Al'], cuag: ['Ag', 'Cu'] };
+  const syncMode = () => {
+    const on = customOn();
+    $(h, '[data-custom]').hidden = !on;
+    $$(h, 'select').forEach((s) => { s.disabled = on; });
+  };
+  $(h, '[data-k="custom"]').addEventListener('change', () => { syncMode(); solve(); });
+  ['ecustom', 'eacustom', 'ncustom'].forEach((k) => $(h, `[data-k="${k}"]`).addEventListener('input', () => { if (customOn()) solve(); }));
   $$(h, '[data-cp]').forEach((b) => b.addEventListener('click', () => {
     const [c, a] = pairs[b.dataset.cp];
+    $(h, '[data-k="custom"]').checked = false; syncMode();
     $(h, '[data-k="cathode"]').value = c; $(h, '[data-k="anode"]').value = a; solve();
   }));
-  $$(h, 'select').forEach((s) => s.addEventListener('change', solve));
-  solve();
+  $$(h, 'select').forEach((s) => s.addEventListener('change', () => { if (!customOn()) solve(); }));
+  syncMode(); solve();
 }
 
 /* ---------- calc-3: cell free energy ---------- */
@@ -152,7 +190,7 @@ const DG_PRESETS = [
 ];
 export function cellFreeEnergyWorksheet(h) {
   shell(h, {
-    intro: 'ΔG° = −nFE°cell with F = 96,485 C/mol. One volt is one joule per coulomb, so C × V = J; divide by 1000 for kJ/mol.',
+    intro: 'ΔG° = -nFE°cell with F = 96,485 C/mol. One volt is one joule per coulomb, so C × V = J; divide by 1000 for kJ/mol.',
     presets: `<div class="ws-presets" role="group" aria-label="Class cells">${DG_PRESETS.map(([id, l]) => `<button type="button" class="btn btn-ghost btn-sm" data-dg="${id}">${l}</button>`).join('')}</div>`,
     controls: input('n', 'Electrons transferred n', '2') + input('E', 'E°cell (V)', '1.10'),
     solveLabel: 'Write free energy',
@@ -162,12 +200,12 @@ export function cellFreeEnergyWorksheet(h) {
     const n = Number($(h, '[data-k="n"]').value), E = Number($(h, '[data-k="E"]').value);
     if (!(n > 0) || !Number.isFinite(E)) { out.innerHTML = '<p class="wd-warn">Enter a positive electron count and a numeric voltage.</p>'; return; }
     const joules = -n * F * E, kj = joules / 1000;
-    out.innerHTML = worksheet({
-      given: [['n', `${n} mol e⁻ per mol reaction`], ['E°cell', `${fmt(E)} V (= ${fmt(E)} J/C)`], ['F', '96,485 C/mol']],
+    out.innerHTML = W({
+      given: [['n', `${n} mol e- per mol reaction`], ['E°cell', `${fmt(E)} V (= ${fmt(E)} J/C)`], ['F', '96,485 C/mol']],
       required: 'ΔG° in kJ/mol and the spontaneity call.',
-      formula: ['ΔG° = −n F E°cell', '1 V = 1 J/C, so (mol e⁻)(C/mol)(J/C) = J/mol; divide by 1000 → kJ/mol.'],
+      formula: ['ΔG° = -n F E°cell', '1 V = 1 J/C, so (mol e-)(C/mol)(J/C) = J/mol; divide by 1000 -> kJ/mol.'],
       steps: [
-        `Substitute: ΔG° = −(${n})(96,485 C/mol)(${fmt(E)} J/C).`,
+        `Substitute: ΔG° = -(${n})(96,485 C/mol)(${fmt(E)} J/C).`,
         `Unit cancellation: C·V = J, so the product is ${Math.abs(joules).toLocaleString(undefined, { maximumFractionDigits: 0 })} J/mol before the sign.`,
         `Apply the minus sign: ΔG° = ${joules.toLocaleString(undefined, { maximumFractionDigits: 2 })} J/mol.`,
         `Convert: ΔG° = ${kj.toLocaleString(undefined, { maximumFractionDigits: 2 })} kJ/mol.`,

@@ -1341,3 +1341,44 @@ svg.thermo-svg {
 .sim-one-click .ec-stage { margin:var(--sp-2) 0 0; font-size:var(--fs-sm); color:var(--ink-2); }
 .sim-one-click .ec-final { font-size:var(--fs-sm); }
 .ws-calc .ws-presets { flex-wrap:wrap; }
+
+/* ---------- iOS-safe chemistry notation + 390px calculator/module fit ---------- */
+.ec-preset-hint { margin:var(--sp-2) 0 0; font-size:var(--fs-xs); color:var(--ink-3); }
+.ec-custom-toggle { display:flex; flex-direction:row; align-items:center; gap:var(--sp-2); }
+.ec-custom-toggle input { width:18px; height:18px; flex:none; }
+.ws-calc input, .ws-calc select { min-width:0; width:100%; box-sizing:border-box; }
+@media (max-width:480px){
+  .ws-calc .wd-row { grid-template-columns:1fr !important; }
+  .mod-item, .mi-name { white-space:normal; word-break:break-word; max-width:100%; }
+}
+
+/* ---------- Account profile + mobile navigation (paper-ledger, no clipping) ---------- */
+.acct-pill { display:inline-flex; align-items:center; max-width:min(30vw,220px); padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink-2); font-family:var(--font-mono); font-size:var(--fs-xs); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; }
+.acct-pill:hover { border-color:var(--brand); color:var(--brand); }
+.profile-card { max-width:640px; margin-inline:auto; padding:clamp(var(--sp-5),5vw,var(--sp-7)); display:grid; gap:var(--sp-4); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+.profile-card h1 { font-size:clamp(1.5rem,4vw,2rem); margin:0; }
+.profile-card h2 { font-size:var(--fs-md,1rem); margin:0; }
+.profile-email, .profile-total { color:var(--ink-2); overflow-wrap:anywhere; }
+.profile-modules { list-style:none; margin:0; padding:0; display:grid; gap:var(--sp-2); }
+.profile-modules li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--sp-2); align-items:center; font-size:var(--fs-sm); }
+.profile-mod { min-width:0; overflow-wrap:anywhere; }
+.profile-count { font-family:var(--font-mono); font-variant-numeric:tabular-nums; color:var(--ink-3); }
+.profile-bar { grid-column:1/-1; height:6px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+.profile-bar i { display:block; height:100%; background:var(--brand); }
+.profile-actions { display:flex; flex-wrap:wrap; gap:var(--sp-3); }
+.mobile-nav { display:none; }
+@media (max-width:680px){
+  .mobile-nav { position:fixed; inset:auto 0 0; z-index:50; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--surface); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px); }
+  .mobile-nav a { display:grid; justify-items:center; gap:2px; padding:var(--sp-2) 2px; min-height:56px; color:var(--ink-3); text-decoration:none; font-size:11px; }
+  .mobile-nav a svg { width:22px; height:22px; }
+  .mobile-nav a.is-current { color:var(--brand); background:var(--brand-soft); }
+  .chat-fab { bottom:calc(74px + env(safe-area-inset-bottom,0px)); }
+  .site-footer { padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
+  .acct-pill { max-width:34vw; }
+}
+
+/* Keep both account actions reachable on a 390px screen. */
+@media (max-width:439px){
+  .acct-signup { display:inline-flex; }
+  .acct .btn { padding:6px 8px; font-size:var(--fs-xs); }
+}

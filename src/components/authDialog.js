@@ -1,6 +1,6 @@
 // Sign in / Sign up / Forgot password / Reset password dialog.
 // Accounts are optional: "Continue without an account" is always there.
-import { signIn, signUp, requestPasswordReset, updatePassword, isConfigured } from '../lib/auth.js';
+import { signIn, signUp, requestPasswordReset, updatePassword, isConfigured } from '../lib/auth.js?v=20261129-sim-v22';
 import { checkPassword } from '../lib/password.js';
 import { SITE } from '../data/site.js';
 
@@ -8,8 +8,8 @@ const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke=
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 
 const COPY = {
-  signin: ['Save your progress', 'Optional. Sign in only if you want your progress kept across devices.', 'Sign in'],
-  signup: ['Save your progress', 'Optional. Create an account only if you want your progress kept across devices.', 'Create account'],
+  signin: ['Sign in', 'Save your progress across devices. Optional — you can keep learning without an account.', 'Sign in'],
+  signup: ['Create your account', 'Save your progress across devices. Optional — you can keep learning without an account.', 'Create account'],
   forgot: ['Reset your password', 'Enter your email and we will send you a link to choose a new password.', 'Send reset link'],
   reset:  ['Choose a new password', 'Pick a new password for your account.', 'Update password'],
 };
@@ -80,7 +80,7 @@ function build() {
     const match = pw.length > 0 && pw === form.confirm.value;
     const ageOk = form.age.checked;
     const termsOk = form.terms.checked;
-    const ok = { signin: emailOk && pw.length > 0, signup: emailOk && rules.ok && match && ageOk && termsOk, forgot: emailOk, reset: rules.ok && match }[mode];
+    const ok = { signin: emailOk && pw.length >= 6, signup: emailOk && rules.ok && match && ageOk && termsOk, forgot: emailOk, reset: rules.ok && match }[mode];
     return { email, pw, rules, match, ok };
   }
 
@@ -90,6 +90,7 @@ function build() {
     submit.disabled = busy || !isConfigured() || !s.ok;
     if (msg.dataset.kind !== 'result') {
       if (!isConfigured()) say('Accounts are not set up yet. You can keep learning without one.', 'hint');
+      else if (mode === 'signin' && s.pw.length > 0 && s.pw.length < 6) say('Password must be at least 6 characters.', 'hint');
       else if ((mode === 'signup' || mode === 'reset') && form.confirm.value && !s.match) say('Passwords do not match yet.', 'hint');
       else say('', 'hint');
     }
@@ -135,7 +136,7 @@ function build() {
     try {
       if (mode === 'signup') {
         const r = await signUp(s.email, s.pw);
-        if (r.needsConfirm) { say('Almost done! Open the confirmation email we sent and click the link. Use this same browser.', 'result'); form.password.value = form.confirm.value = ''; return; }
+        if (r.needsConfirm) { say('Check your email to confirm your account, then sign in. Use this same browser.', 'result'); form.password.value = form.confirm.value = ''; return; }
         dlg.close();
       } else if (mode === 'signin') {
         await signIn(s.email, s.pw); dlg.close();
