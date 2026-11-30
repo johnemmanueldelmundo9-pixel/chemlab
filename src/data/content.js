@@ -4,8 +4,8 @@
 //              ['ex', title, problem, [step html, ...]]   a worked example revealed one step at a time
 //              ['img', src, alt, caption]   an image figure (see pages/module.js)
 // Items not listed here show as "Soon" on the module page. A module only opens when its status is 'ready'.
-import { THERMO, ELECTRO } from './solvers.js?v=20261129-sim-v22';
-import { LAB_SAFETY } from './labSafety.js?v=20261129-sim-v22';
+import { THERMO, ELECTRO } from './solvers.js?v=20261130-sim-v23';
+import { LAB_SAFETY } from './labSafety.js?v=20261130-sim-v23';
 const chk = (q, options, answer, why) => ['check', { q, options, answer, why }];
 
 export const CONTENT = {
@@ -192,11 +192,9 @@ export const CONTENT = {
       'sim-1': { title: 'States of matter', widget: 'states', intro: 'Choose Neon, Argon, Oxygen or Water, then click Solid, Liquid or Gas once to watch a ~2.5 s animated particle change.' },
       'sim-2': { title: 'Matter sorter', widget: 'classify', intro: 'View the microscopic particles, click a category once, and watch the ~1.2 s animated sort across an 8-sample round.' },
       'sim-3': { title: 'Accuracy and precision', widget: 'darts', intro: 'Click a scenario once to watch five shots land, then see the spread circle and mean-centre offset appear.' },
-      'calc-1': { title: 'Significant figures toolkit', widget: 'numberWorkbench', focus: 'sigfigs', intro: 'Count significant figures, round a number, and add, subtract, multiply or divide with the right precision.' },
-      'calc-2': { title: 'Scientific notation', widget: 'numberWorkbench', focus: 'notation', intro: 'Convert in both directions. The significant figures are kept.' },
-      'calc-3': { title: 'Unit converter', widget: 'measureWorkbench', focus: 'convert', intro: 'Shows the factor-label setup and rounds to the right number of significant figures.' },
-      'calc-4': { title: 'Density, temperature and percent error', widget: 'measureWorkbench', focus: 'formulas', intro: 'Three everyday lab calculations in one place.' },
-      'calc-5': { title: 'Molar mass and mole calculator', widget: 'mole', intro: 'Type a formula to get its molar mass, then convert between grams, moles and particles.' },
+      'calc-1': { title: 'Significant Figures & Scientific Notation', widget: 'numberWorkbench', intro: 'Count significant figures, round numbers and convert scientific notation in one workbench.' },
+      'calc-2': { title: 'Unit Converter, Density & Percent Error', widget: 'measureWorkbench', intro: 'Factor-label unit conversion plus density, temperature and percent error in one workbench.' },
+      'calc-3': { title: 'Molar Mass & Mole Calculator', widget: 'mole', intro: 'Type a formula to get its molar mass, then convert between grams, moles and particles.' },
     },
     quiz: [
       { q: 'Salt dissolved in water is best classified as:', options: ['An element', 'A compound', 'A homogeneous mixture', 'A heterogeneous mixture'], answer: 2, why: 'The composition is uniform, and the salt can be recovered by evaporating the water: a physical method.',
@@ -280,11 +278,7 @@ CONTENT['electrochemistry'] = ELECTRO;
 // Module 1's fifth simulation was removed per the §5.5 migration; the PPE sim stays intact.
 THERMO.tools['sim-1'] = {
   title: 'Thermochemistry Lab', widget: 'calorimetryLab',
-  intro: 'Watch heat transfer, reaction enthalpy, energy profiles, heating curves and Hess’s law come alive.',
-};
-THERMO.tools['sim-2'] = {
-  title: 'Le Chatelier', widget: 'leChatelierSim',
-  intro: 'Apply a stress and watch which way an exothermic equilibrium shifts.',
+  intro: 'Four visual tabs: coffee-cup calorimetry, the water heating curve, energy profiles and Le Chatelier equilibrium with live Q vs K.',
 };
 ELECTRO.tools['sim-1'] = {
   title: 'Electrochemical Cell Lab', widget: 'electrochemicalCellLab',

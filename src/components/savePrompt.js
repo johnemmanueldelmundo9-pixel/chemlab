@@ -1,6 +1,6 @@
 // One gentle, dismissible nudge after the first bit of progress: "Create an account to save it?"
 // Never shown when signed in, when accounts aren't set up, or for 7 days after "Maybe later".
-import { getUser, isConfigured } from '../lib/auth.js?v=20261129-sim-v22';
+import { getUser, isConfigured } from '../lib/auth.js?v=20261130-sim-v23';
 
 const KEY = 'chemlab:save-prompt-snooze';
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;

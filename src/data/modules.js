@@ -26,9 +26,9 @@ export const MODULES = [
     outline: {
       lessons: ['Classifying matter', 'States, properties and changes of matter', 'Measurement and SI units', 'Significant figures and rounding', 'Scientific notation, accuracy and precision', 'Dimensional analysis', 'The mole and molar mass'],
       sims: ['States of matter', 'Matter sorter', 'Accuracy and precision'],
-      calcs: ['Significant figures toolkit', 'Scientific notation', 'Unit converter', 'Density, temperature and percent error', 'Molar mass and mole calculator'],
+      calcs: ['Significant Figures & Scientific Notation', 'Unit Converter, Density & Percent Error', 'Molar Mass & Mole Calculator'],
     },
-    plan: { lessons: 7, sims: 3, calcs: 5 },
+    plan: { lessons: 7, sims: 3, calcs: 3 },
     icon: 'flask',
   },
   {
@@ -44,13 +44,13 @@ export const MODULES = [
         'Bond energies and reaction enthalpy estimation',
         'Dynamic chemical equilibrium, Q vs. K and Le Chatelier’s principle',
       ],
-      sims: ['Thermochemistry Lab', 'Le Chatelier'],
+      sims: ['Thermochemistry Lab'],
       calcs: [
         'Heat & Calorimetry', 'Reaction Enthalpy (ΔH)',
         'Free Energy & Spontaneity', 'Equilibrium Constant (Kc, Kp & Q vs K)',
       ],
     },
-    plan: { lessons: 5, sims: 2, calcs: 4 },
+    plan: { lessons: 5, sims: 1, calcs: 4 },
     icon: 'flame',
   },
   {

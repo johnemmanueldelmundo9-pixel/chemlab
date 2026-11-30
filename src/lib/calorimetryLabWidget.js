@@ -6,6 +6,7 @@ import {
   bondEnthalpy, spontaneity, gibbsFromTable, solveHessPreset,
 } from './chemistry/thermoEngine.js';
 import { CALORIMETER_SVG, BOMB_SVG, energyProfileMarkup, heatingCurveMarkup } from '../assets/calorimetryLabAssets.js';
+import { reaction as parseReaction, quotient, leChatelier } from './chemistry/equilibrium.js';
 import { markDone } from './progress.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -28,9 +29,8 @@ const color = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * Ma
 const waterColor = (T) => color([186, 230, 253], [252, 165, 165], (T + 10) / 110);
 
 const MODES = [
-  ['coffee', 'Coffee Cup'], ['reaction', 'Reaction'], ['bomb', 'Bomb Calorimeter'],
-  ['heating', 'Heating Curve'], ['profile', 'Energy Profile'], ['dhf', 'ΔH Methods'],
-  ['spont', 'Spontaneity'], ['hess', "Hess's Law"],
+  ['coffee', 'Coffee Cup Calorimetry'], ['heating', 'Heating Curve'],
+  ['profile', 'Energy Profile'], ['equil', 'Le Chatelier Equilibrium'],
 ];
 
 export function calorimetryLab(host) {
@@ -59,10 +59,10 @@ export function calorimetryLab(host) {
     if (frameId) cancelAnimationFrame(frameId);
     frameId = null; mode = kind; done = false; clear();
     $$('.lab-tab', host).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === kind)));
-    ({ coffee, reaction, bomb, heating, profile, dhf, spont, hess })[kind]();
+    ({ coffee, heating, profile, equil })[kind]();
   }
 
-  /* 1 — coffee cup */
+  /* 1 — coffee cup: live readouts and curve on load and on every input */
   function coffee() {
     panel.innerHTML = `<div class="lab-grid"><div class="lab-controls">
       ${paired('waterMass', 'Mass of water', 200, 10, 500, 10, 'g')}
@@ -76,14 +76,11 @@ export function calorimetryLab(host) {
       <svg class="lab-curve" viewBox="0 0 320 120" role="img" aria-label="Temperature against time"><path d="M10 110h300M10 10v100" fill="none" stroke="#231f20" stroke-width="1.5"/><polyline data-curve="water" fill="none" stroke="#0f766e" stroke-width="3" points=""/><polyline data-curve="sample" fill="none" stroke="#b45309" stroke-width="3" points=""/></svg>
       <dl class="lab-readouts">${read('tf', 'Final temperature Tf')}${read('lost', 'q lost')}${read('gained', 'q gained')}</dl><p class="lab-badge" data-r="badge" hidden></p>
     </div></div><div class="lab-bottom"><div data-work></div><div data-quiz></div></div>`;
-    $('[data-sel="substance"]', panel).addEventListener('change', (e) => { $('[data-num="cSample"]', panel).value = SPECIFIC_HEAT[e.target.value]; });
-    $$('input[type="range"]', panel).forEach((i) => i.addEventListener('input', () => { $(`[data-num="${i.dataset.k}"]`, panel).value = i.value; }));
-    $('[data-go]', panel).addEventListener('click', () => {
+    const update = (animate) => {
       clear();
       const r = coffeeCup({ waterMass: val(panel, 'waterMass'), waterT: val(panel, 'waterT'), sampleMass: val(panel, 'sampleMass'), sampleT: val(panel, 'sampleT'), cSample: val(panel, 'cSample'), Ccal: val(panel, 'Ccal') });
-      if (!r.ok) return fail(r.error);
+      if (!r.ok) { fail(r.error); return null; }
       set('tf', `${r.Tf.toFixed(1)} °C`); set('lost', `${r.qLost.toFixed(0)} J`); set('gained', `${r.qGained.toFixed(0)} J`); badge(r.badge);
-      out({}, `Tf settles closer to the ${r.sampleHotter ? 'water' : 'sample'} side. Why?`, ['It has the larger heat capacity m×c', 'It started hotter', 'Heat ends at 0 °C', 'c does not matter'], 0, 'The larger m×c changes temperature less, so Tf lies closer to that starting temperature.', r.steps);
       const lo = Math.min(val(panel, 'waterT'), val(panel, 'sampleT'), r.Tf), hi = Math.max(val(panel, 'waterT'), val(panel, 'sampleT'), r.Tf);
       const py = (t) => 108 - ((t - lo) / Math.max(1, hi - lo)) * 95;
       const draw = (p) => {
@@ -92,10 +89,23 @@ export function calorimetryLab(host) {
         $('[data-curve="sample"]', panel).setAttribute('points', `10,${py(val(panel, 'sampleT')).toFixed(1)} ${(10 + 300 * p).toFixed(1)},${py(s).toFixed(1)}`);
         $('[data-liquid]', panel).setAttribute('fill', waterColor(w)); $('[data-thermo-bulb]', panel).setAttribute('fill', waterColor(s));
       };
-      if (reduced.matches) draw(1);
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = null;
+      if (!animate || reduced.matches) draw(1);
       else { const t0 = performance.now(); const tick = (now) => { const p = Math.min(1, (now - t0) / 1400); draw(p); if (p < 1) frameId = requestAnimationFrame(tick); }; frameId = requestAnimationFrame(tick); }
+      return r;
+    };
+    $('[data-sel="substance"]', panel).addEventListener('change', (e) => { $('[data-num="cSample"]', panel).value = SPECIFIC_HEAT[e.target.value]; update(false); });
+    $$('input', panel).forEach((i) => i.addEventListener('input', () => {
+      if (i.type === 'range') $(`[data-num="${i.dataset.k}"]`, panel).value = i.value;
+      update(false);
+    }));
+    $('[data-go]', panel).addEventListener('click', () => {
+      const r = update(true);
+      if (r) out({}, `Tf settles closer to the ${r.sampleHotter ? 'water' : 'sample'} side. Why?`, ['It has the larger heat capacity m×c', 'It started hotter', 'Heat ends at 0 °C', 'c does not matter'], 0, 'The larger m×c changes temperature less, so Tf lies closer to that starting temperature.', r.steps);
     });
     $('[data-reset]', panel).addEventListener('click', () => show('coffee'));
+    update(false);
   }
 
   /* 2 — reaction calorimetry */
@@ -230,6 +240,46 @@ export function calorimetryLab(host) {
       out({}, 'When you reverse a thermochemical equation, ΔH:', ['Changes sign', 'Doubles', 'Becomes zero', 'Is unchanged'], 0, 'Reversing reverses heat flow, so ΔH changes sign but keeps its magnitude.', [`Target: ${r.target}`, ...r.preset.givens.map((g, i) => `Given ${i + 1}: ${g.text} (ΔH = ${g.dH}) × ${r.mult[i]}.`), `Sum ΔH = ${r.dH.toFixed(1)} kJ/mol — matches target: ${r.matches}.`]);
     });
     $('[data-reset]', panel).addEventListener('click', () => show('hess'));
+  }
+
+  /* 4 — Le Chatelier equilibrium (standalone sim-2 merged here) */
+  function equil() {
+    const rx = parseReaction('N2(g) + 3H2(g) <=> 2NH3(g)'), K = 0.50;
+    const base = { N2: 0.50, H2: 0.50, NH3: 0.10 };
+    panel.innerHTML = `<div class="lab-grid"><div class="lab-controls">
+      <p class="lab-hint">N2(g) + 3H2(g) \u21cc 2NH3(g) · exothermic · K = 0.50 at 298 K</p>
+      <div class="lab-stresses" role="group" aria-label="Stress the equilibrium">
+        <button type="button" data-stress="add">Add N2</button>
+        <button type="button" data-stress="remove">Remove NH3</button>
+        <button type="button" data-stress="volume">Compress volume</button>
+        <button type="button" data-stress="temperature">Heat the vessel</button>
+      </div>${actions('Reset equilibrium')}
+    </div><div class="lab-stage">
+      <p class="ec-arrow" data-r="arrow" style="font-size:2.6rem;color:var(--brand)">\u2192</p>
+      <dl class="lab-readouts">${read('q', 'Reaction quotient Q')}${read('k', 'Equilibrium constant K')}${read('verdict', 'Comparison')}</dl>
+      <p class="lab-badge" data-r="badge" hidden></p><p class="ec-explain" data-r="explain"></p>
+    </div></div><div class="lab-bottom"><div data-work></div><div data-quiz></div></div>`;
+    set('k', K.toFixed(2));
+    const render = (stress) => {
+      clear();
+      const amounts = { ...base };
+      let ch = null, factor = 1;
+      if (stress === 'add') { amounts.N2 += 0.20; ch = { type: 'add', species: 'N2' }; }
+      if (stress === 'remove') { amounts.NH3 = Math.max(0.01, amounts.NH3 - 0.05); ch = { type: 'remove', species: 'NH3' }; }
+      if (stress === 'volume') { factor = 1.5; Object.keys(amounts).forEach((k) => { amounts[k] *= factor; }); ch = { type: 'volume', direction: 'decrease' }; }
+      if (stress === 'temperature') ch = { type: 'temperature', direction: 'increase', dH: -1 };
+      const Q = quotient(rx, amounts), shift = Q < K ? 'right' : Q > K ? 'left' : 'none';
+      set('q', Q.toFixed(3));
+      set('verdict', shift === 'right' ? 'Q < K — shifts forward' : shift === 'left' ? 'Q > K — shifts backward' : 'Q = K — at equilibrium');
+      $('[data-r="arrow"]', host).textContent = shift === 'right' ? '\u2192' : shift === 'left' ? '\u2190' : '\u21cc';
+      const why = ch ? leChatelier(rx, ch).text : `Q (${Q.toFixed(3)}) is below K (${K.toFixed(2)}), so the forward reaction is favoured until Q = K.`;
+      $('[data-r="explain"]', host).textContent = why;
+      out({}, 'When Q < K, which direction does the reaction proceed?', ['Forward, toward products', 'Backward, toward reactants', 'It stops', 'K doubles'], 0, 'Q < K means too little product relative to reactants, so the system forms products until Q = K.', [`Write Q = [NH3]^2 / ([N2][H2]^3).`, `Substitute the stressed amounts: Q = ${Q.toFixed(3)}.`, `Compare with K = ${K.toFixed(2)}: ${shift === 'right' ? 'Q < K, forward.' : shift === 'left' ? 'Q > K, reverse.' : 'Q = K, no net change.'}`, why]);
+    };
+    $$('[data-stress]', panel).forEach((b) => b.addEventListener('click', () => render(b.dataset.stress)));
+    $('[data-go]', panel).addEventListener('click', () => render(null));
+    $('[data-reset]', panel).addEventListener('click', () => show('equil'));
+    render(null);
   }
 
   host.addEventListener('click', (e) => {

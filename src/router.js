@@ -1,10 +1,10 @@
 // Tiny hash router: works on any static host (Vercel, GitHub Pages, XAMPP) with no server config.
-import { renderHome } from './pages/home.js?v=20261129-sim-v22';
-import { renderModule, renderNotFound } from './pages/module.js?v=20261129-sim-v22';
-import { renderConfirmDelete } from './pages/confirmDelete.js?v=20261129-sim-v22';
-import { renderProfile } from './pages/profile.js?v=20261129-sim-v22';
-import { renderPeriodic } from './pages/periodic.js?v=20261129-sim-v22';
-import { renderLegal } from './pages/legal.js?v=20261129-sim-v22';
+import { renderHome } from './pages/home.js?v=20261130-sim-v23';
+import { renderModule, renderNotFound } from './pages/module.js?v=20261130-sim-v23';
+import { renderConfirmDelete } from './pages/confirmDelete.js?v=20261130-sim-v23';
+import { renderProfile } from './pages/profile.js?v=20261130-sim-v23';
+import { renderPeriodic } from './pages/periodic.js?v=20261130-sim-v23';
+import { renderLegal } from './pages/legal.js?v=20261130-sim-v23';
 
 const HOME_SECTIONS = ['modules', 'how-it-works', 'ai-tutor'];
 const LEGAL_PAGES = ['privacy', 'terms', 'cookies', 'accessibility', 'credits', 'contact'];

@@ -1,8 +1,8 @@
 // Original ChemLab Electrochemistry calculators — "ballpoint pen on exam paper" worksheets.
 // Shared written-solution layout from solverWidgets.js; pure redox maths from chemistry/redox.js.
-import { worksheet } from './solverWidgets.js?v=20261129-sim-v22';
+import { worksheet } from './solverWidgets.js?v=20261130-sim-v23';
 import { parseIon, oxidationNumbers, POTENTIALS, potential } from './chemistry/redox.js';
-import { F } from './chemistry/electroModels.js?v=20261129-sim-v22';
+import { F } from './chemistry/electroModels.js?v=20261130-sim-v23';
 
 const $ = (r, s) => r.querySelector(s);
 const $$ = (r, s) => [...r.querySelectorAll(s)];

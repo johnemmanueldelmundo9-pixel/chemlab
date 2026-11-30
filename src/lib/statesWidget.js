@@ -3,7 +3,7 @@
 // this file is only the lifecycle-safe paper-ledger view. No external attribution or borrowed UI.
 import {
   VESSEL, PHASES, PHASE_SUMMARY, createMatterState, retargetMatter, stepMatter, stepGas,
-} from './chemistry/simDemoModels.js?v=20261129-sim-v22';
+} from './chemistry/simDemoModels.js?v=20261130-sim-v23';
 
 const $ = (r, s) => r.querySelector(s);
 const $$ = (r, s) => [...r.querySelectorAll(s)];

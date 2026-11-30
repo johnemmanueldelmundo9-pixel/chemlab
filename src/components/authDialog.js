@@ -1,6 +1,6 @@
 // Sign in / Sign up / Forgot password / Reset password dialog.
 // Accounts are optional: "Continue without an account" is always there.
-import { signIn, signUp, requestPasswordReset, updatePassword, isConfigured } from '../lib/auth.js?v=20261129-sim-v22';
+import { signIn, signUp, requestPasswordReset, updatePassword, isConfigured } from '../lib/auth.js?v=20261130-sim-v23';
 import { checkPassword } from '../lib/password.js';
 import { SITE } from '../data/site.js';
 

@@ -1,6 +1,6 @@
 // Header account area: Sign in / Sign up when logged out, an avatar menu when logged in.
-import { onAuthChange, signOut } from '../lib/auth.js?v=20261129-sim-v22';
-import { openAuth } from './authDialog.js?v=20261129-sim-v22';
+import { onAuthChange, signOut } from '../lib/auth.js?v=20261130-sim-v23';
+import { openAuth } from './authDialog.js?v=20261130-sim-v23';
 import { openDeleteDialog } from './deleteDialog.js';
 
 export function mountAccount(slot) {

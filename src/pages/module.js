@@ -1,17 +1,17 @@
 // Module page: a hub for the module's parts, plus an in-page reader that opens lessons, tools and the quiz.
 // Everything happens inside renderModule(el, id), so the router needs no changes.
 // Item ids match lib/progress.js: "lesson-1", "sim-1", "calc-1", "quiz".
-import { MODULES, getModule, totalItems } from '../data/modules.js?v=20261129-sim-v22';
-import { CONTENT } from '../data/content.js?v=20261129-sim-v22';
-import { icon } from '../lib/icons.js?v=20261129-sim-v22';
-import { getAll, markDone, moduleProgress } from '../lib/progress.js?v=20261129-sim-v22';
-import { mountWidget } from '../lib/widgets.js?v=20261129-sim-v22';
-import { setTopic } from '../lib/chatContext.js?v=20261129-sim-v22';
-import { lessonSwitcher, lessonNav, startQuizBar, lessonVisuals } from './lesson.js?v=20261129-sim-v22';
-import { ghsSvg } from '../assets/ghsAssets.js?v=20261129-sim-v22';
-import { normalizeQuestion, grade } from '../lib/chemistry/quizGrading.js?v=20261129-sim-v22';
-import { renderQuestion } from '../lib/quizTypes.js?v=20261129-sim-v22';
-import { mountLessonParticles } from '../lib/lessonParticles.js?v=20261129-sim-v22';
+import { MODULES, getModule, totalItems } from '../data/modules.js?v=20261130-sim-v23';
+import { CONTENT } from '../data/content.js?v=20261130-sim-v23';
+import { icon } from '../lib/icons.js?v=20261130-sim-v23';
+import { getAll, markDone, moduleProgress } from '../lib/progress.js?v=20261130-sim-v23';
+import { mountWidget } from '../lib/widgets.js?v=20261130-sim-v23';
+import { setTopic } from '../lib/chatContext.js?v=20261130-sim-v23';
+import { lessonSwitcher, lessonNav, startQuizBar, lessonVisuals } from './lesson.js?v=20261130-sim-v23';
+import { ghsSvg } from '../assets/ghsAssets.js?v=20261130-sim-v23';
+import { normalizeQuestion, grade } from '../lib/chemistry/quizGrading.js?v=20261130-sim-v23';
+import { renderQuestion } from '../lib/quizTypes.js?v=20261130-sim-v23';
+import { mountLessonParticles } from '../lib/lessonParticles.js?v=20261130-sim-v23';
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const named = (list, n, label, prefix) =>

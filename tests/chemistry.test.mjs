@@ -34,6 +34,7 @@ import {
   VOLLEYS, createDartsState, stepDarts, fireVolley,
   createSolutionState, stepSolution, setSolution, solutionCaption, molarity as demoMolarity,
 } from '../src/lib/chemistry/simDemoModels.js';
+import { BALANCER_STEPS, REDOX_PRESETS } from '../src/lib/chemistry/electroModels.js';
 
 const near = (a, b, t = 1e-9) => assert.ok(Math.abs(a - b) <= t * Math.max(1, Math.abs(b)), `${a} != ${b}`);
 
@@ -103,7 +104,7 @@ near(faraday(2, 600, 63.5).gasLitres, 0.1524, 1e-3);
 
 // Expanded curriculum contracts for Modules 3 and 4.
 assert.equal(MODULES.length, 4);
-assert.equal(MODULES.reduce((n, m) => n + totalItems(m), 0), 50); // Module 4 electrochemistry: 5 lessons / 2 sims / 3 calcs; Basic Concepts 3 sims; Spill Response already removed in Module 1.
+assert.equal(MODULES.reduce((n, m) => n + totalItems(m), 0), 47); // Basic Concepts 3 distinct calcs; Thermochemistry 1 sim (Le Chatelier merged in); Spill Response already removed in Module 1.
 assert.equal(CONTENT['thermo-equilibrium'].lessons.length, 5);
 assert.equal(CONTENT['electrochemistry'].lessons.length, 5);
 assert.ok(CONTENT['thermo-equilibrium'].quiz.length >= 6);
@@ -572,7 +573,7 @@ for (const key of Object.keys(SUBSTANCES)) {
   assert.ok(!contentSrc.includes("'sim-4':") && !contentSrc.includes("widget: 'molaritySim'"), 'Solution Strength must not appear in Basic Concepts');
   assert.ok(contentSrc.includes("['w', 'classify']"), 'inline Matter Sorter workbench stays in lesson 1');
   assert.ok(modulesSrc.includes("sims: ['States of matter', 'Matter sorter', 'Accuracy and precision']"));
-  assert.ok(/plan: \{ lessons: 7, sims: 3, calcs: 5 \}/.test(modulesSrc));
+  assert.ok(/plan: \{ lessons: 7, sims: 3, calcs: 3 \}/.test(modulesSrc));
 }
 
 // Slide 5 separation badges and Slide 24 scenario order.
@@ -653,7 +654,7 @@ for (const key of Object.keys(SUBSTANCES)) {
   const simSrc = readFileSync(new URL('../src/lib/electroWidgets.js', import.meta.url), 'utf8');
   const calcSrc = readFileSync(new URL('../src/lib/electroCalcWidgets.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../reskin.css', import.meta.url), 'utf8');
-  assert.ok(/plan: \{ lessons: 5, sims: 2, calcs: 3 \}/.test(modSrc));
+  assert.ok(/plan: \{ lessons: 5, sims: 2, calcs: 3 \}/.test(modSrc)); // Module 4 unchanged
   assert.ok(modSrc.includes("sims: ['Electrochemical Cell Lab', 'Redox Half-Reaction Balancer']"));
   assert.deepEqual(CONTENT.electrochemistry.lessons.map((l) => l.title), [
     'Oxidation, Reduction & Oxidation Numbers',
@@ -667,9 +668,14 @@ for (const key of Object.keys(SUBSTANCES)) {
   for (const widget of ['electrochemicalCellLab', 'redoxBalancer', 'oxidationNumberFinder', 'cellPotentialWorksheet', 'cellFreeEnergyWorksheet']) {
     assert.ok(widgetsSrc.includes(widget), `${widget} registered`);
   }
-  for (const token of ['data-cell=', 'data-run', 'data-redox=', 'data-next-step', 'data-play', 'data-step=']) assert.ok(simSrc.includes(token), `electro sim control ${token}`);
+  for (const token of ['data-cell=', 'data-toggle', 'data-reset-cell', 'data-scrub', 'data-r="phase"', 'data-r="time"', 'data-redox=']) assert.ok(simSrc.includes(token), `electro sim control ${token}`);
   assert.ok(simSrc.includes('host.isConnected') && simSrc.includes('cancelAnimationFrame') && simSrc.includes('prefers-reduced-motion'));
-  assert.ok(simSrc.includes('W = 560, H = 260') && simSrc.includes('W = 520, H = 150'), 'compact electro stages');
+  assert.ok(simSrc.includes('W = 560, H = 260'), 'compact cell stage');
+  const modelSrc = readFileSync(new URL('../src/lib/chemistry/electroModels.js', import.meta.url), 'utf8');
+  assert.ok(modelSrc.includes('CELL_DURATION = 4') && modelSrc.includes('cellPhase('), 'deterministic 4-second cell timeline');
+  assert.equal(BALANCER_STEPS.length, 5);
+  assert.equal(REDOX_PRESETS.length, 4);
+  assert.ok(REDOX_PRESETS.every((p) => p.stages.length === 5 && p.stages.every((s) => s.ox && s.red)), 'all five stages authored for every preset');
   for (const token of ['data-k="species"', 'data-k="cathode"', 'data-k="n"', 'data-k="E"', 'worksheet(']) assert.ok(calcSrc.includes(token), `worksheet calculator ${token}`);
   assert.ok(solversSrc.includes("['w', 'electrochemicalCellLab']") && solversSrc.includes("['w', 'redoxBalancer']"));
   assert.ok(css.includes('.ec-steps') && css.includes('.ec-stage'));
@@ -1171,7 +1177,7 @@ near(reactionEnthalpy('CH4(g) + 2O2(g) -> CO2(g) + 2H2O(l)').dH, -890.3, 1e-6);
 // Registry and count contracts for the consolidated Module 7 calculators.
 {
   const modules = read('../src/data/modules.js'), solvers = read('../src/data/solvers.js'), widgets = read('../src/lib/solverWidgets.js'), content = read('../src/data/content.js');
-  assert.ok(/plan: \{ lessons: 5, sims: 2, calcs: 4 \}/.test(modules), 'Module 7 plan has 4 calculators');
+  assert.ok(/plan: \{ lessons: 5, sims: 1, calcs: 4 \}/.test(modules), 'Module 7 plan has 1 simulation and 4 calculators');
   assert.ok(modules.includes("'Heat & Calorimetry'") && modules.includes("'Equilibrium Constant (Kc, Kp & Q vs K)'"), 'Module 3 outline names the 4 tools without hardcoded numbers');
   assert.ok(!widgets.includes('ICE Table Solver') && !solvers.includes("widget: 'ice'") && !modules.includes('ICE Solver'), 'ICE Table Solver removed from Calculator 04');
   assert.ok(!modules.includes('01 —') && !solvers.includes('02 —') && !solvers.includes('03 —'), 'no duplicate sidebar numbering prefixes');
@@ -1181,7 +1187,10 @@ near(reactionEnthalpy('CH4(g) + 2O2(g) -> CO2(g) + 2H2O(l)').dH, -890.3, 1e-6);
     assert.ok(widgets.includes(`widget: '${id}'`) || widgets.includes(`${id},`) || widgets.includes(`${id} `), `widget ${id} exported`);
   }
   assert.ok(!solvers.includes("widget: 'lechat'"), 'old Le Chatelier calculator removed');
-  assert.ok(content.includes("widget: 'leChatelierSim'"), 'Le Chatelier remains a simulation');
+  assert.ok(!content.includes("widget: 'leChatelierSim'"), 'standalone Le Chatelier simulation removed');
+  const labSrc = readFileSync(new URL('../src/lib/calorimetryLabWidget.js', import.meta.url), 'utf8');
+  assert.ok(labSrc.includes("['equil', 'Le Chatelier Equilibrium']") && labSrc.includes('leChatelier(rx, ch)'), 'Le Chatelier merged into Thermochemistry Lab');
+  assert.ok(labSrc.includes('update(false);') && labSrc.includes("read('tf', 'Final temperature Tf')"), 'coffee-cup readouts render live');
   assert.ok(widgets.includes('function tabs(') && widgets.includes('function heatWorkbench(') && widgets.includes('function enthalpyWorkbench(') && widgets.includes('function equilibriumWorkbench('), 'tabbed widget builders present');
   assert.ok(widgets.includes('function equilibriumWorkbench(h) { kq(h); }'), 'Calculator 04 is a single view with no tab bar');
   assert.ok(widgets.includes("$(h, '[data-panel-host]')"), 'tab panel lookup uses the correct $(host, selector) argument order');

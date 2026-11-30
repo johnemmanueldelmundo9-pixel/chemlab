@@ -1,5 +1,5 @@
 // "Delete account" step 2: the page the emailed link lands on.
-import { authReady, getUser, deleteAccount } from '../lib/auth.js?v=20261129-sim-v22';
+import { authReady, getUser, deleteAccount } from '../lib/auth.js?v=20261130-sim-v23';
 
 export async function renderConfirmDelete(outlet) {
   const shell = (inner) => {

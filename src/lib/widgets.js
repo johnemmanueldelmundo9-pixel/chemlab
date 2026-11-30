@@ -3,14 +3,14 @@
 // Calculator UI lives in ./calcWidgets.js (CALC_WIDGETS) so the calcu and module sides can work apart.
 import { LAB_WIDGETS } from './labWidgets.js';
 import { CALC_WIDGETS } from './calcWidgets.js';
-import { SOLVER_WIDGETS } from './solverWidgets.js?v=20261129-sim-v22';
-import { SIM_WIDGETS } from './simWidgets.js?v=20261129-sim-v22';
-import { calorimetryLab } from './calorimetryLabWidget.js';
-import { states } from './statesWidget.js?v=20261129-sim-v22';
-import { electrochemicalCellLab, redoxBalancer } from './electroWidgets.js?v=20261129-sim-v22';
-import { oxidationNumberFinder, cellPotentialWorksheet, cellFreeEnergyWorksheet } from './electroCalcWidgets.js?v=20261129-sim-v22';
-import * as SORT_MODEL from './chemistry/simDemoModels.js?v=20261129-sim-v22';
-import * as DARTS_MODEL from './chemistry/simDemoModels.js?v=20261129-sim-v22';
+import { SOLVER_WIDGETS } from './solverWidgets.js?v=20261130-sim-v23';
+import { SIM_WIDGETS } from './simWidgets.js?v=20261130-sim-v23';
+import { calorimetryLab } from './calorimetryLabWidget.js?v=20261130-sim-v23';
+import { states } from './statesWidget.js?v=20261130-sim-v23';
+import { electrochemicalCellLab, redoxBalancer } from './electroWidgets.js?v=20261130-sim-v23';
+import { oxidationNumberFinder, cellPotentialWorksheet, cellFreeEnergyWorksheet } from './electroCalcWidgets.js?v=20261130-sim-v23';
+import * as SORT_MODEL from './chemistry/simDemoModels.js?v=20261130-sim-v23';
+import * as DARTS_MODEL from './chemistry/simDemoModels.js?v=20261130-sim-v23';
 
 const $ = (r, s) => r.querySelector(s);
 const $$ = (r, s) => [...r.querySelectorAll(s)];

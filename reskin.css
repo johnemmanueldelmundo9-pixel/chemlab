@@ -1382,3 +1382,32 @@ svg.thermo-svg {
   .acct-signup { display:inline-flex; }
   .acct .btn { padding:6px 8px; font-size:var(--fs-xs); }
 }
+
+/* ---------- Timeline scrubber + full worked redox tutorial (append-only) ---------- */
+.ec-transport { display:grid; gap:var(--sp-2); max-width:560px; }
+.ec-scrub { display:grid; gap:4px; font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--ink-2); }
+.ec-scrub input { width:100%; accent-color:var(--brand); }
+.ec-time { font-family:var(--font-mono); font-size:12px; color:var(--ink-3); }
+.ec-worksheet { display:grid; gap:var(--sp-3); }
+.ec-badge { display:inline-block; width:max-content; padding:4px 10px; border:1px solid var(--brand); border-radius:999px; background:var(--brand-soft); color:var(--brand); font-family:var(--font-mono); font-size:var(--fs-xs); }
+.ec-prompt { font-family:var(--font-mono); font-size:var(--fs-sm); color:var(--ink-2); }
+.ec-stage-card { padding:var(--sp-3); border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); }
+.ec-stage-card h3 { margin:0 0 var(--sp-2); font-size:var(--fs-sm); color:var(--ink-2); }
+.ec-halves { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-2); }
+.ec-half { padding:var(--sp-2); border:1px solid var(--line); border-radius:6px; min-width:0; }
+.ec-half p { margin:4px 0 0; font-family:var(--font-mono); font-size:var(--fs-xs); overflow-wrap:anywhere; }
+.ec-half-label { font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; color:var(--brand); }
+.ec-rule { margin:var(--sp-2) 0 0; color:var(--ink-3); font-size:var(--fs-xs); }
+.ec-final { display:grid; gap:6px; padding:var(--sp-3); border:2px solid var(--brand); border-radius:var(--radius-sm); background:var(--surface); }
+.ec-final span { font-family:var(--font-mono); font-size:var(--fs-xs); letter-spacing:.08em; color:var(--brand); }
+.ec-final strong { font-family:var(--font-mono); font-size:var(--fs-sm); overflow-wrap:anywhere; }
+.ec-tutorial { padding:var(--sp-3); border:1px solid var(--line); border-left:4px solid var(--brand); border-radius:var(--radius-sm); background:var(--surface-2); }
+.ec-tutorial strong { color:var(--ink); }
+.ec-tutorial ol { margin:var(--sp-2) 0 0 var(--sp-5); display:grid; gap:6px; font-size:var(--fs-sm); color:var(--ink-2); }
+.ec-explain { margin-top:var(--sp-2); font-size:var(--fs-sm); color:var(--ink-2); }
+@media (max-width:520px){ .ec-halves { grid-template-columns:1fr; } }
+
+/* Le Chatelier stress buttons in the merged Thermochemistry Lab tab. */
+.lab-stresses { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.lab-stresses button { padding:8px 12px; min-height:44px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); font-weight:550; }
+.lab-stresses button:hover { border-color:var(--brand); background:var(--brand-soft); }
