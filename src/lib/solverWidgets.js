@@ -138,6 +138,7 @@ function heatTool(h) {
       let dT = num('dT'), Ti = num('Ti'), Tf = num('Tf');
       if (dT === null && Ti !== null && Tf !== null) dT = Tf - Ti;
       if ([num('q'), num('m'), num('c'), num('C'), dT].some(Number.isNaN)) return warn('Enter numbers only.');
+      const sf = nsf(raw, ['q', 'm', 'c', 'dT']);
       let r, given, formula, steps, required, answer, meaning;
       if (mode === 'C') {
         r = heatCapacityQ({ q: num('q'), C: num('C'), dT });
@@ -145,8 +146,12 @@ function heatTool(h) {
         given = [['C', `${raw.C || '?'} J/°C`], ['ΔT', `${dT} °C`], ['q', `${raw.q || '?'} J`]];
         required = r.unknown === 'q' ? 'heat q in J and kJ' : r.unknown === 'C' ? 'heat capacity C in J/°C' : 'temperature change ΔT in °C';
         formula = ['q = C × ΔT', r.unknown === 'C' ? 'C = q ÷ ΔT' : r.unknown === 'dT' ? 'ΔT = q ÷ C' : 'q = C × ΔT (substitute)'];
-        steps = [`Auxiliary step: ΔT = ${Tf} − ${Ti} = ${dT} °C`, `Substitute: q = (${raw.C}) J/°C × ${dT} °C = ${r.value} J`, `Convert: ${S(r.value, 3)} J = ${S(r.value / 1000, 3)} kJ (3 significant figures)`];
-        answer = `${S(r.value, 3)} J = ${S(r.value / 1000, 3)} kJ`;
+        steps = [
+          ...(Ti !== null && Tf !== null ? [`Auxiliary step: ΔT = ${Tf} − ${Ti} = ${dT} °C`] : []),
+          `Substitute: q = (${raw.C}) J/°C × ${dT} °C = ${r.value} J`,
+          `Convert: ${S(r.value, sf)} J = ${S(r.value / 1000, sf)} kJ (${sf} significant figures)`,
+        ];
+        answer = `${S(r.value, sf)} J = ${S(r.value / 1000, sf)} kJ`;
         meaning = r.value >= 0 ? 'Endothermic: heat is absorbed (q > 0).' : 'Exothermic: heat is released (q < 0).';
       } else {
         r = solveHeat({ q: num('q'), m: num('m'), c: num('c'), dT });
@@ -154,9 +159,9 @@ function heatTool(h) {
         given = [['m', `${raw.m || '?'} g`], ['c', `${raw.c || '?'} J/(g·°C)`], ['ΔT', `${dT} °C`], ['q', `${raw.q || '?'} J`]];
         required = r.unknown === 'q' ? 'heat q in J and kJ' : r.unknown === 'm' ? 'mass m in g' : r.unknown === 'c' ? 'specific heat c in J/(g·°C)' : 'temperature change ΔT in °C';
         formula = ['q = m × c × ΔT', r.unknown === 'm' ? 'm = q ÷ (c × ΔT)' : r.unknown === 'c' ? 'c = q ÷ (m × ΔT)' : r.unknown === 'dT' ? 'ΔT = q ÷ (m × c)' : 'q = m × c × ΔT (substitute)'];
-        const subst = { q: `(${raw.m} g)(4.184 J/g·°C)(${dT} °C)`, m: `(${raw.q} J) ÷ [(${raw.c} J/g·°C)(${dT} °C)]`, c: `(${raw.q} J) ÷ [(${raw.m} g)(${dT} °C)]`, dT: `(${raw.q} J) ÷ [(${raw.m} g)(${raw.c} J/g·°C)]` }[r.unknown];
-        steps = [`Auxiliary step: ΔT = ${Tf === null ? raw.dT : `${Tf} − ${Ti}`} = ${dT} °C`, `Substitute with units: ${subst} = ${r.value} ${ { q: 'J', m: 'g', c: 'J/(g·°C)', dT: '°C' }[r.unknown] }`, r.unknown === 'q' ? `Convert: ${S(r.value, 3)} J = ${S(r.value / 1000, 3)} kJ (3 sf)` : `Round to ${n = nsf(raw, ['q', 'm', 'c', 'dT'])} significant figures`];
-        answer = r.unknown === 'q' ? `${S(r.value, 3)} J = ${S(r.value / 1000, 3)} kJ` : `${S(r.value, 3)} ${ { m: 'g', c: 'J/(g·°C)', dT: '°C' }[r.unknown] }`;
+        const subst = { q: `(${raw.m} g)(${raw.c} J/g·°C)(${dT} °C)`, m: `(${raw.q} J) ÷ [(${raw.c} J/g·°C)(${dT} °C)]`, c: `(${raw.q} J) ÷ [(${raw.m} g)(${dT} °C)]`, dT: `(${raw.q} J) ÷ [(${raw.m} g)(${raw.c} J/g·°C)]` }[r.unknown];
+        steps = [`Auxiliary step: ΔT = ${Tf === null ? raw.dT : `${Tf} − ${Ti}`} = ${dT} °C`, `Substitute with units: ${subst} = ${r.value} ${ { q: 'J', m: 'g', c: 'J/(g·°C)', dT: '°C' }[r.unknown] }`, r.unknown === 'q' ? `Convert: ${S(r.value, sf)} J = ${S(r.value / 1000, sf)} kJ (${sf} sf)` : `Round to ${sf} significant figures`];
+        answer = r.unknown === 'q' ? `${S(r.value, sf)} J = ${S(r.value / 1000, sf)} kJ` : `${S(r.value, sf)} ${ { m: 'g', c: 'J/(g·°C)', dT: '°C' }[r.unknown] }`;
         meaning = r.unknown === 'q' ? (r.value >= 0 ? 'Endothermic: heat is absorbed (q > 0).' : 'Exothermic: heat is released (q < 0).') : 'The missing quantity is found by rearranging q = m c ΔT.';
       }
       return worksheet({ given, required, formula, steps, answer, meaning, tip: CLASS_TIPS.heat });
